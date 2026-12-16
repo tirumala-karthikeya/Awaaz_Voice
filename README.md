@@ -22,7 +22,7 @@ docker compose up --build
 # open http://localhost:3000 and pick a demo user
 ```
 
-The first start creates the tables. It also loads the programme setup, imports the mock IMIS export and loads about 3 months of sample reports.
+The first start creates the tables. It also loads the programme setup and imports the mock IMIS export. The dashboards start empty and show "No reports yet" until the first report comes in. For a demo copy with about 3 months of made-up reports, set `SAMPLE_REPORTS=true` in `.env`. Set it back to `false` and the next start removes them again, keeping any report people sent.
 
 **Without Docker (for development):**
 
@@ -65,7 +65,7 @@ cd web && pnpm build && pnpm e2e                # Playwright + axe: journeys, ac
 | Head teacher, Karnataka / Bihar | Their own school |
 | Teacher, Bihar | PBL only, so no programme tabs are shown |
 
-All schools and people are made up (`api/data/imis_mock/`, generated). Pages show a "Sample data" badge.
+All schools and people are made up (`api/data/imis_mock/`, generated) until the real IMIS import and sign-in replace them. With `SAMPLE_REPORTS=true`, pages showing made-up reports carry a "Sample data" badge.
 
 ## How it fits together
 

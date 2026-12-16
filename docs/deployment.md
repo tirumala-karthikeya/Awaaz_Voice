@@ -29,6 +29,7 @@ API (`api/`):
 | `DATABASE_URL` | `postgresql+psycopg://user:pass@host:5432/awaaz` |
 | `AUTH_SECRET` | 32+ random bytes (`openssl rand -hex 32`). With the development default the API logs a warning, and refuses to start once `DEMO_LOGIN` is off. Set it for every hosted environment, demo included |
 | `DEMO_LOGIN` | `true` only for demo environments |
+| `SAMPLE_REPORTS` | `true` only for a demo copy: loads about 3 months of made-up reports. Default `false`; turning it off removes sample reports at the next start and keeps real ones |
 | `CORS_ORIGINS` | The site's public origin |
 | `OPENROUTER_API_KEY`, `DEEPGRAM_API_KEY`, `SARVAM_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_VOICES` | Optional; features that need a missing key are switched off with a reason (`GET /api/v1/system/features`) |
 | `LIVEKIT_URL`, `LIVEKIT_PUBLIC_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Live call. Leave empty to use the tap-to-answer call. `LIVEKIT_PUBLIC_URL` is what browsers connect to (`wss://…`); `LIVEKIT_URL` is what the agent uses. Never use the dev keys (`devkey` / `secret`) outside a laptop |
