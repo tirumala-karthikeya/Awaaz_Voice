@@ -1,38 +1,9 @@
-import { type NextRequest, NextResponse } from 'next/server'
-import { API_BASE_URL } from '@/config/bff'
-import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from '@/config/session'
-import { guard } from '../../../_lib/guard'
+import type { NextRequest } from 'next/server'
+import { startSession } from '../../../_lib/session'
 
-/** Log in as a demo user. The token goes into an httpOnly cookie; the browser only gets the user. */
+/** Log in as a demo user (only when the API has DEMO_LOGIN on). */
 export async function POST(req: NextRequest) {
-  const blocked = guard(req, 'login')
-  if (blocked)
-    return blocked
-  let upstream: Response
-  try {
-    upstream = await fetch(`${API_BASE_URL}/api/v1/auth/demo-login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: await req.text(),
-      cache: 'no-store',
-    })
-  }
-  catch {
-    return NextResponse.json({ detail: 'The Awaaz API is not reachable. Is it running?' }, { status: 502 })
-  }
-  const body = await upstream.json().catch(() => ({}))
-  if (!upstream.ok)
-    return NextResponse.json(body, { status: upstream.status })
-
-  const res = NextResponse.json({ user: body.user })
-  res.cookies.set(SESSION_COOKIE, body.token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production' && process.env.AWAAZ_INSECURE_COOKIE !== 'true',
-    path: '/',
-    maxAge: SESSION_MAX_AGE_SECONDS,
-  })
-  return res
+  return startSession(req, '/api/v1/auth/demo-login')
 }
 
 export const dynamic = 'force-dynamic'
