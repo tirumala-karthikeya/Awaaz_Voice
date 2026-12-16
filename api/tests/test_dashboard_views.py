@@ -96,3 +96,13 @@ def test_assessment_template_and_sample_data(client):
     d = client.get(f"{API}/dashboard/pbl/assessments", params=PERIOD, headers=login(client, "DEMO-LEAD")).json()
     score = next(c for c in d["cards"] if c["key"] == "pbl.assessment_score")
     assert 30 < score["value"] < 90 and d["headline"]["card_key"] == "pbl.assessment_score"
+
+
+@pytest.mark.parametrize(("programme", "view"), [("all", "overview"), ("step", "overview"), *TABS])
+def test_a_dashboard_with_reports_says_so(client, programme, view):
+    """has_reports looks at every period: a quiet week is not "no reports yet"."""
+    h = login(client, "DEMO-LEAD")
+    d = client.get(f"{API}/dashboard/{programme}/{view}", params=PERIOD, headers=h).json()
+    assert d["has_reports"] is True and d["report_types"] and d["school_count"] > 0
+    far = client.get(f"{API}/dashboard/{programme}/{view}", params={"from": "2020-01-01", "to": "2020-01-31"}, headers=h).json()
+    assert far["latest"] == [] and far["has_reports"] is True

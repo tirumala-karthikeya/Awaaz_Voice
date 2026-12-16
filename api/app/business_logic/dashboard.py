@@ -761,6 +761,17 @@ def headline(out: dict, programme: Programme | None, view: dict, n_programmes: i
 # ---------------------------------------------------------------- entry point
 
 
+def _has_reports(db: Session, codes: list[str], school_ids: list[int], template_codes: set[str] | None = None) -> bool:
+    """Has this programme (or tab) had any report at all, in any period? False means it is just set up."""
+    if not school_ids or template_codes == set():
+        return False
+    q = select(Submission.id).where(Submission.programme_code.in_(codes), Submission.school_id.in_(school_ids),
+                                    Submission.status != "rejected")
+    if template_codes is not None:
+        q = q.where(Submission.template_code.in_(template_codes))
+    return db.scalar(q.limit(1)) is not None
+
+
 def build(db: Session, user: User, programme_code: str, view_code: str, start: date, end: date,
           geo: GeoFilter | None = None) -> dict:
     progs = user_programmes(db, user)
@@ -797,6 +808,8 @@ def build(db: Session, user: User, programme_code: str, view_code: str, start: d
         "sample_data": any(s.is_sample for s in subs[:50]),
         "cards": [], "table": None, "charts": [], "alerts": [], "attention": None, "latest": [], "templates": [], "message": "",
         "headline": None,
+        # For the "no reports yet" state: is there anything ever, which forms feed it, how many schools wait.
+        "has_reports": True, "report_types": [], "school_count": len(schools),
     }
 
     kind, spec = view.get("kind"), None
@@ -811,6 +824,9 @@ def build(db: Session, user: User, programme_code: str, view_code: str, start: d
         if programme and programme.code in extras:
             extras[programme.code](ctx, out)
         out["latest"] = latest_rows(ctx, subs)
+        feeding = [t for t in templates.values() if set(t.programmes) & set(codes)]
+        out["report_types"] = [t.name for t in sorted(feeding, key=lambda t: t.name)]
+        out["has_reports"] = bool(subs) or _has_reports(db, codes, ids, {t.code for t in feeding})
 
     else:
         view_templates = [t for t in templates.values() if t.view == view_code and programme and programme.code in t.programmes]
@@ -818,6 +834,10 @@ def build(db: Session, user: User, programme_code: str, view_code: str, start: d
         view_subs = [s for s in subs if s.template_code in codes_in_view]
         out["templates"] = [{"code": t.code, "name": t.name, "roles": t.roles} for t in view_templates]
         out["latest"] = latest_rows(ctx, view_subs, limit=20)
+        # A tab built from another tab's reports (Shikshagraha's districts read MIP) counts the programme's forms.
+        feeding = view_templates or [t for t in templates.values() if programme and programme.code in t.programmes]
+        out["report_types"] = [t.name for t in feeding]
+        out["has_reports"] = bool(view_subs) or _has_reports(db, codes, ids, {t.code for t in feeding})
         builder = VIEWS.get(view.get("builder", ""))
         if builder:
             spec = builder(ctx, out)

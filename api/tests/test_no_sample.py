@@ -81,6 +81,7 @@ def test_every_dashboard_loads_with_no_sample_reports(client, empty_db):
             assert r.status_code == 200, (programme, view, r.text[:300])
             d = r.json()
             assert d["sample_data"] is False and d["latest"] == [], (programme, view)
+            assert d["has_reports"] is False and d["school_count"] > 0, (programme, view)
     finally:
         app.dependency_overrides.pop(get_db, None)
 
