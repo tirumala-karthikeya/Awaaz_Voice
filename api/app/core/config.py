@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     auth_secret: str = "dev-only-change-me"
     auth_token_hours: int = 12
     demo_login: bool = True  # show the "pick a demo user" login screen
+    # Load made-up reports so the dashboards have something to show (a demo copy only). Off: the
+    # dashboards show real reports alone, and startup removes any sample reports already loaded.
+    sample_reports: bool = False
     cors_origins: str = "http://localhost:3000"
 
     # --- LLM: OpenRouter (same account style as IMIS / DIQ, but use a separate key with a spend limit) ---

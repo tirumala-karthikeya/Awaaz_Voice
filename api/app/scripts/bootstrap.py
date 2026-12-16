@@ -1,8 +1,12 @@
-"""One command to get a working demo database.
+"""One command to get a working database.
 
-    python -m app.scripts.bootstrap            # create tables, load setup, import IMIS mock, load sample reports
-                                               # (into an empty database; later, only for templates with none yet)
+    python -m app.scripts.bootstrap            # create tables, load setup, import IMIS mock
     python -m app.scripts.bootstrap --reset    # drop everything first
+
+Sample reports (made-up submissions for demos) load only when SAMPLE_REPORTS=true: into an
+empty database, and later only for templates with none yet. With it off, any sample reports
+already loaded are removed, with their reviews, recordings and the summaries written from them.
+Reports people sent are never touched.
 
 Every sample report is checked against its template with the same flow engine
 the app uses, so a broken template or generator shows up here.
@@ -14,12 +18,21 @@ import json
 from datetime import date
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.business_logic import flow_engine
+from app.core.config import get_settings
 from app.core.db import Base, SessionLocal, engine
-from app.models import School, Submission, Template, User
+from app.models import (
+    Recording,
+    School,
+    Submission,
+    SubmissionReview,
+    Summary,
+    Template,
+    User,
+)
 from app.scripts import generate_sample_data, import_imis, load_config
 
 DATA = Path("data")
@@ -50,7 +63,21 @@ def load_sample(db: Session, path: Path, only: set[str] | None = None) -> dict:
     return {"loaded": ok, "rejected": len(bad), "first_rejections": bad[:3]}
 
 
-def run(reset: bool = False, end: date | None = None) -> dict:
+def clear_sample(db: Session) -> dict:
+    """Remove sample reports and everything hanging off them; real reports stay."""
+    ids = select(Submission.id).where(Submission.is_sample.is_(True))
+    out = {
+        "reviews": db.execute(delete(SubmissionReview).where(SubmissionReview.submission_id.in_(ids))).rowcount,
+        "recordings": db.execute(delete(Recording).where(Recording.submission_id.in_(ids))).rowcount,
+        "reports": db.execute(delete(Submission).where(Submission.is_sample.is_(True))).rowcount,
+        "summaries": db.execute(delete(Summary).where(Summary.sample_data.is_(True))).rowcount,
+    }
+    db.commit()
+    return out
+
+
+def run(reset: bool = False, end: date | None = None, sample: bool | None = None) -> dict:
+    sample = get_settings().sample_reports if sample is None else sample
     if reset:
         Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
@@ -61,7 +88,10 @@ def run(reset: bool = False, end: date | None = None) -> dict:
             out["generated"] = generate_sample_data.generate(DATA, end or date.today())
         out["imis"] = import_imis.import_dir(db, DATA / "imis_mock")
         out["demo_logins"] = import_imis.mark_demo_logins(db)
-        if db.scalar(select(func.count(Submission.id))) == 0:
+        if not sample:
+            if db.scalar(select(func.count(Submission.id)).where(Submission.is_sample.is_(True))):
+                out["sample_removed"] = clear_sample(db)
+        elif db.scalar(select(func.count(Submission.id))) == 0:
             out["sample"] = load_sample(db, DATA / "sample" / "submissions.jsonl")
         else:
             # A template added since this database was filled gets its sample reports too;

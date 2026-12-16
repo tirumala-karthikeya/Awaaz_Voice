@@ -7,6 +7,7 @@ _TMP = Path(tempfile.mkdtemp(prefix="awaaz-test-"))
 os.environ["DATABASE_URL"] = f"sqlite:///{_TMP / 'test.db'}"
 os.environ["AUTH_SECRET"] = "test-secret-that-is-at-least-32-bytes-long"
 os.environ["DEMO_LOGIN"] = "true"
+os.environ["SAMPLE_REPORTS"] = "true"  # most tests read the sample reports
 for key in ("OPENROUTER_API_KEY", "DEEPGRAM_API_KEY", "ELEVENLABS_API_KEY", "SARVAM_API_KEY"):
     os.environ[key] = ""
 

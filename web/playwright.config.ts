@@ -28,6 +28,8 @@ export default defineConfig({
         DATABASE_URL: 'sqlite:///./awaaz-e2e.db',
         // Test-only value; the real secret comes from the environment in deployment.
         AUTH_SECRET: 'e2e-only-not-a-secret-0123456789abcdef',
+        // The journeys walk through dashboards filled with the made-up reports.
+        SAMPLE_REPORTS: 'true',
         // No AI providers in tests: nothing leaves the machine, and the AI doors say so.
         OPENROUTER_API_KEY: '',
         DEEPGRAM_API_KEY: '',
