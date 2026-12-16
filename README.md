@@ -52,7 +52,24 @@ cd web && pnpm build && pnpm e2e                # Playwright + axe: journeys, ac
 
 `pnpm e2e` starts its own API (fresh SQLite database) on port 8100 and web app on port 3217. The first run needs `pnpm exec playwright install chromium`.
 
+## Signing in and teams
+
+People sign in with their **phone number and a 6-digit PIN**. Nobody signs up on their own:
+
+1. **The first admin** gets a link from the command line:
+   `docker compose exec api python -m app.scripts.invite_admin --name "Asha Rao" --phone 9845012345`
+   (without Docker: `cd api && uv run python -m app.scripts.invite_admin ...`). Set `AWAAZ_PUBLIC_URL` so the printed link has the right address.
+2. **Admins** invite programme leads (and anyone else) from the **Team** page.
+3. **Programme leads** invite their own team (BRPs, CRPs, head teachers, teachers) into their programmes, for areas inside their own. Awaaz gives a link to share on WhatsApp or copy; it works once, for `INVITE_DAYS` (7).
+4. The person opens the link, sees who invited them and for what, and sets a PIN. Weak PINs (111111, 123456) are refused.
+5. **Forgot PIN:** the lead sends a new link from the Team page. Setting the new PIN signs the person out everywhere else.
+
+Five wrong PINs lock an account for 15 minutes. PINs are stored as salted scrypt hashes; invite links are stored only as hashes. Sessions last `SESSION_DAYS` (30) so people working without signal stay signed in. Taking someone out of their last programme ends their sessions and stops them signing in.
+
 ## Demo logins
+
+With `DEMO_LOGIN=true` the login page also lists these people (below the phone and PIN form):
+
 
 | Login | Sees |
 |---|---|

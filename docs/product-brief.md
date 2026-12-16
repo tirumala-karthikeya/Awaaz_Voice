@@ -33,7 +33,9 @@ The demo is for the Manthan showcase. It runs on generated sample data. Real sch
 |---|---|---|
 | `/` | Anyone: what Awaaz is, how a report moves, the four ways to send one, programmes | Yes |
 | `/privacy` | Anyone: data, cookie, AI processors (draft) | Yes |
-| `/login` | Demo: pick a person to sign in as | No |
+| `/login` | Phone number + PIN (and, in the demo, pick a person) | No |
+| `/join/{token}` | Someone with an invite or PIN-reset link sets their PIN | No |
+| `/team` | Admins and programme leads: invite people, reset PINs, remove people | No |
 | `/dashboard/{programme}/{view}` | Signed in, scoped by role and area | No |
 | `/report` | Signed in | No |
 | `/review`, `/reports/{id}` | BRPs, CRPs, leads, leadership: check AI-filled reports | No |
@@ -72,13 +74,14 @@ Main action on public pages: **Open the demo**. Main action on the report page: 
 
 ## Not yet built
 
-- Real sign-in (OTP or IMIS/ShikshaLokam), database migrations, background jobs
+- Database migrations beyond adding columns (Alembic), background jobs
+- Bulk invites from the IMIS staff list (today each person is invited one at a time)
 
 ## Open questions
 
 1. Which report templates does each programme actually use? The six in the demo are mocks.
 2. Real IMIS column names, or an IMIS API.
-3. Which sign-in method will field staff use?
+3. ~~Which sign-in method will field staff use?~~ Decided: phone number + 6-digit PIN, set from an invite link.
 4. Hindi, Kannada and Telugu text needs a native speaker's review, including choice labels.
 5. Data processing agreements and India hosting for the AI providers, before any real data.
 6. Production domain, and whether the public home page is needed outside the Manthan showcase.

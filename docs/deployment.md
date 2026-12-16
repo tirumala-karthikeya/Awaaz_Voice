@@ -29,6 +29,8 @@ API (`api/`):
 | `DATABASE_URL` | `postgresql+psycopg://user:pass@host:5432/awaaz` |
 | `AUTH_SECRET` | 32+ random bytes (`openssl rand -hex 32`). With the development default the API logs a warning, and refuses to start once `DEMO_LOGIN` is off. Set it for every hosted environment, demo included |
 | `DEMO_LOGIN` | `true` only for demo environments |
+| `SESSION_DAYS`, `INVITE_DAYS` | How long a phone + PIN session lasts (30) and how long an invite or PIN-reset link works (7) |
+| `AWAAZ_PUBLIC_URL` | The site's address, for the link `python -m app.scripts.invite_admin` prints (the first admin's invite) |
 | `SAMPLE_REPORTS` | `true` only for a demo copy: loads about 3 months of made-up reports. Default `false`; turning it off removes sample reports at the next start and keeps real ones |
 | `CORS_ORIGINS` | The site's public origin |
 | `OPENROUTER_API_KEY`, `DEEPGRAM_API_KEY`, `SARVAM_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_VOICES` | Optional; features that need a missing key are switched off with a reason (`GET /api/v1/system/features`) |
