@@ -1,0 +1,59 @@
+# MOCK template for the demo. Hindi, Kannada and Telugu text is a draft for native-speaker review.
+code: step_stem_lab_log
+name: STEM lab session log
+version: 1
+programmes: [step]
+view: stem_labs
+roles: [teacher, head_teacher]
+channels: [voice, call, form, photo]
+description: A teacher logs a STEM lab session and flags equipment problems.
+
+flow:
+  opening:
+    en: "Tell me about the STEM lab session - the class, the activity, and whether the equipment worked."
+    hi: "STEM लैब सत्र के बारे में बताइए - कक्षा, गतिविधि, और क्या उपकरण ठीक से काम कर रहे थे।"
+    kn: "STEM ಪ್ರಯೋಗಾಲಯದ ಅವಧಿಯ ಬಗ್ಗೆ ಹೇಳಿ - ತರಗತಿ, ಚಟುವಟಿಕೆ, ಮತ್ತು ಉಪಕರಣಗಳು ಸರಿಯಾಗಿ ಕೆಲಸ ಮಾಡಿದವೇ."
+    te: "STEM ల్యాబ్ సెషన్ గురించి చెప్పండి - తరగతి, కార్యకలాపం, పరికరాలు సరిగ్గా పనిచేశాయా."
+  rules: []
+
+fields:
+  - key: session_date
+    type: date
+    required: true
+    default: today
+    label: {en: Session date, hi: "सत्र की तारीख", kn: ಅವಧಿಯ ದಿನಾಂಕ, te: "సెషన్ తేదీ"}
+    ask: {en: "Which date was the session?", hi: "सत्र किस तारीख को हुआ?", kn: "ಅವಧಿ ಯಾವ ದಿನಾಂಕದಂದು ನಡೆಯಿತು?", te: "సెషన్ ఏ తేదీన జరిగింది?"}
+
+  - key: grade
+    type: choice
+    required: true
+    options: [5, 6, 7, 8, 9, 10]
+    label: {en: Grade, hi: "कक्षा", kn: ತರಗತಿ, te: "తరగతి"}
+    ask: {en: "Which grade?", hi: "कौन सी कक्षा?", kn: "ಯಾವ ತರಗತಿ?", te: "ఏ తరగతి?"}
+
+  - key: activity
+    type: text
+    required: true
+    label: {en: Activity, hi: "गतिविधि", kn: ಚಟುವಟಿಕೆ, te: "కార్యకలాపం"}
+    ask: {en: "What activity did the students do?", hi: "छात्रों ने कौन सी गतिविधि की?", kn: "ವಿದ್ಯಾರ್ಥಿಗಳು ಯಾವ ಚಟುವಟಿಕೆ ಮಾಡಿದರು?", te: "విద్యార్థులు ఏ కార్యకలాపం చేశారు?"}
+
+  - key: students_present
+    type: integer
+    required: true
+    min: 0
+    max: 200
+    label: {en: Students present, hi: "उपस्थित छात्र", kn: ಹಾಜರಿದ್ದ ವಿದ್ಯಾರ್ಥಿಗಳು, te: "హాజరైన విద్యార్థులు"}
+    ask: {en: "How many students took part?", hi: "कितने छात्रों ने भाग लिया?", kn: "ಎಷ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು ಭಾಗವಹಿಸಿದರು?", te: "ఎంత మంది విద్యార్థులు పాల్గొన్నారు?"}
+
+  - key: equipment_working
+    type: boolean
+    required: true
+    label: {en: Equipment working, hi: "उपकरण काम कर रहे थे", kn: ಉಪಕರಣಗಳು ಸರಿಯಾಗಿವೆ, te: "పరికరాలు పనిచేస్తున్నాయి"}
+    ask: {en: "Was all the lab equipment working?", hi: "क्या लैब के सभी उपकरण काम कर रहे थे?", kn: "ಪ್ರಯೋಗಾಲಯದ ಎಲ್ಲಾ ಉಪಕರಣಗಳು ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದವೇ?", te: "ల్యాబ్‌లోని అన్ని పరికరాలు పనిచేస్తున్నాయా?"}
+
+  - key: equipment_issue
+    type: text
+    required: true
+    show_if: {field: equipment_working, op: "==", value: false}
+    label: {en: Equipment problem, hi: "उपकरण की समस्या", kn: ಉಪಕರಣದ ಸಮಸ್ಯೆ, te: "పరికరాల సమస్య"}
+    ask: {en: "What was not working?", hi: "क्या काम नहीं कर रहा था?", kn: "ಯಾವುದು ಕೆಲಸ ಮಾಡುತ್ತಿರಲಿಲ್ಲ?", te: "ఏది పనిచేయలేదు?"}

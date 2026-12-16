@@ -1,0 +1,74 @@
+# MOCK template - shared MIP module used by STEP and Shikshagraha.
+# Real MIPs live in the ShikshaLokam apps (project -> tasks -> evidence). This
+# template is only for the demo; later Awaaz should read/write MIP data through
+# ShikshaLokam instead of keeping a second copy (no double entry).
+# Hindi / Kannada text is a draft for native-speaker review.
+code: mip_progress_update
+name: Improvement project (MIP) update
+version: 1
+programmes: [step, shikshagraha]
+view: mip
+roles: [head_teacher, crp, brp]
+channels: [voice, call, form, photo]
+description: A school leader gives a quick progress update on their Micro Improvement Project.
+
+flow:
+  opening:
+    en: "Tell me how your improvement project is going - what you finished since last time and what is still pending."
+    hi: "अपने सुधार प्रोजेक्ट के बारे में बताइए - पिछली बार से क्या पूरा हुआ और क्या बाकी है।"
+    kn: "ನಿಮ್ಮ ಸುಧಾರಣಾ ಯೋಜನೆ ಹೇಗೆ ನಡೆಯುತ್ತಿದೆ ಎಂದು ಹೇಳಿ - ಕಳೆದ ಬಾರಿಯಿಂದ ಏನು ಮುಗಿಯಿತು, ಏನು ಬಾಕಿ ಇದೆ."
+    te: "మీ మెరుగుదల ప్రాజెక్ట్ ఎలా సాగుతోందో చెప్పండి - గత సారి నుంచి ఏమి పూర్తి చేశారు, ఇంకా ఏమి మిగిలి ఉంది."
+  rules: []
+
+fields:
+  - key: project
+    type: choice
+    required: true
+    options: [reading_corner, foundational_numeracy, student_attendance, parent_engagement, library_activation, school_safety]
+    option_labels:
+      reading_corner: {en: "Reading corner", hi: "रीडिंग कॉर्नर", kn: "ಓದುವ ಮೂಲೆ", te: "చదువు మూల"}
+      foundational_numeracy: {en: "Foundational numeracy", hi: "बुनियादी गणित", kn: "ಮೂಲಭೂತ ಸಂಖ್ಯಾಜ್ಞಾನ", te: "ప్రాథమిక గణిత నైపుణ్యాలు"}
+      student_attendance: {en: "Student attendance", hi: "विद्यार्थी उपस्थिति", kn: "ವಿದ್ಯಾರ್ಥಿ ಹಾಜರಾತಿ", te: "విద్యార్థుల హాజరు"}
+      parent_engagement: {en: "Parent engagement", hi: "अभिभावक भागीदारी", kn: "ಪೋಷಕರ ಸಹಭಾಗಿತ್ವ", te: "తల్లిదండ్రుల భాగస్వామ్యం"}
+      library_activation: {en: "Library activation", hi: "पुस्तकालय सक्रियता", kn: "ಗ್ರಂಥಾಲಯ ಸಕ್ರಿಯಗೊಳಿಸುವಿಕೆ", te: "గ్రంథాలయ వినియోగం"}
+      school_safety: {en: "School safety", hi: "विद्यालय सुरक्षा", kn: "ಶಾಲಾ ಸುರಕ್ಷತೆ", te: "పాఠశాల భద్రత"}
+    label: {en: Project, hi: प्रोजेक्ट, kn: ಯೋಜನೆ, te: "ప్రాజెక్ట్"}
+    ask: {en: "Which improvement project is this about?", hi: "यह किस सुधार प्रोजेक्ट के बारे में है?", kn: "ಇದು ಯಾವ ಸುಧಾರಣಾ ಯೋಜನೆಯ ಬಗ್ಗೆ?", te: "ఇది ఏ మెరుగుదల ప్రాజెక్ట్ గురించి?"}
+
+  - key: status
+    type: choice
+    required: true
+    options: [started, in_progress, submitted]
+    option_labels:
+      started: {en: "Started", hi: "शुरू हुआ", kn: "ಆರಂಭವಾಗಿದೆ", te: "ప్రారంభమైంది"}
+      in_progress: {en: "In progress", hi: "चल रहा है", kn: "ಪ್ರಗತಿಯಲ್ಲಿದೆ", te: "జరుగుతోంది"}
+      submitted: {en: "Submitted", hi: "जमा किया", kn: "ಸಲ್ಲಿಸಲಾಗಿದೆ", te: "సమర్పించారు"}
+    label: {en: Status, hi: स्थिति, kn: ಸ್ಥಿತಿ, te: "స్థితి"}
+    ask: {en: "Is the project just started, in progress, or submitted?", hi: "प्रोजेक्ट अभी शुरू हुआ है, चल रहा है, या जमा हो गया है?", kn: "ಯೋಜನೆ ಆರಂಭವಾಗಿದೆಯೇ, ನಡೆಯುತ್ತಿದೆಯೇ, ಅಥವಾ ಸಲ್ಲಿಸಲಾಗಿದೆಯೇ?", te: "ప్రాజెక్ట్ ఇప్పుడే ప్రారంభమైందా, జరుగుతోందా, లేక సమర్పించారా?"}
+
+  - key: percent_complete
+    type: integer
+    required: true
+    min: 0
+    max: 100
+    label: {en: Tasks complete (%), hi: पूरे हुए काम (%), kn: ಮುಗಿದ ಕಾರ್ಯಗಳು (%), te: "పూర్తైన పనులు (%)"}
+    ask: {en: "Roughly what percent of the tasks are done?", hi: "लगभग कितने प्रतिशत काम पूरे हो गए हैं?", kn: "ಸುಮಾರು ಎಷ್ಟು ಶೇಕಡಾ ಕಾರ್ಯಗಳು ಮುಗಿದಿವೆ?", te: "సుమారుగా ఎన్ని శాతం పనులు పూర్తయ్యాయి?"}
+
+  - key: task_done
+    type: text
+    required: true
+    label: {en: What was done, hi: क्या किया गया, kn: ಏನು ಮಾಡಲಾಯಿತು, te: "ఏమి చేశారు"}
+    ask: {en: "What did you complete since the last update?", hi: "पिछले अपडेट के बाद आपने क्या पूरा किया?", kn: "ಕಳೆದ ಮಾಹಿತಿಯ ನಂತರ ಏನು ಮುಗಿಸಿದಿರಿ?", te: "గత అప్‌డేట్ తర్వాత మీరు ఏమి పూర్తి చేశారు?"}
+
+  - key: blocker
+    type: text
+    required: false
+    show_if: {field: status, op: "!=", value: submitted}
+    label: {en: What is blocking progress, hi: क्या रुकावट है, kn: ಏನು ಅಡಚಣೆ, te: "పురోగతికి అడ్డంకి"}
+    ask: {en: "Is anything blocking the project?", hi: "क्या प्रोजेक्ट में कोई रुकावट है?", kn: "ಯೋಜನೆಗೆ ಏನಾದರೂ ಅಡಚಣೆ ಇದೆಯೇ?", te: "ప్రాజెక్ట్‌కు ఏదైనా అడ్డంకి ఉందా?"}
+
+  - key: evidence_photo
+    type: photo
+    required: false
+    label: {en: Evidence photo, hi: सबूत की फ़ोटो, kn: ಸಾಕ್ಷ್ಯದ ಫೋಟೋ, te: "ఆధార ఫోటో"}
+    ask: {en: "You can add a photo as evidence.", hi: "आप सबूत के तौर पर फ़ोटो जोड़ सकते हैं।", kn: "ಸಾಕ್ಷ್ಯವಾಗಿ ಫೋಟೋ ಸೇರಿಸಬಹುದು.", te: "ఆధారంగా ఒక ఫోటో జోడించవచ్చు."}

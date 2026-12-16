@@ -1,0 +1,81 @@
+# MOCK template for the demo. Hindi, Kannada and Telugu text is a draft for native-speaker review.
+# Counts and an average only: no student names or individual marks.
+code: pbl_assessment
+name: PBL project assessment
+version: 1
+programmes: [pbl]
+view: assessments
+roles: [teacher, head_teacher]
+channels: [voice, call, form, photo]
+description: A teacher records how a class did in the end-of-project assessment.
+
+flow:
+  opening:
+    en: "Tell me about the project assessment - the class, how many students took it, and the average score."
+    hi: "प्रोजेक्ट मूल्यांकन के बारे में बताइए - कक्षा, कितने छात्रों ने दिया, और औसत अंक।"
+    kn: "ಪ್ರಾಜೆಕ್ಟ್ ಮೌಲ್ಯಮಾಪನದ ಬಗ್ಗೆ ಹೇಳಿ - ತರಗತಿ, ಎಷ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು ಬರೆದರು, ಮತ್ತು ಸರಾಸರಿ ಅಂಕ."
+    te: "ప్రాజెక్ట్ మూల్యాంకనం గురించి చెప్పండి - తరగతి, ఎంత మంది విద్యార్థులు రాశారు, సగటు మార్కులు."
+  rules:
+    - left: students_below_40
+      op: "<="
+      right: students_assessed
+      message:
+        en: "Students below 40% cannot be more than the students assessed."
+        hi: "40% से कम अंक वाले छात्र, मूल्यांकन देने वाले छात्रों से ज़्यादा नहीं हो सकते।"
+        kn: "40% ಕ್ಕಿಂತ ಕಡಿಮೆ ಅಂಕ ಪಡೆದವರು, ಮೌಲ್ಯಮಾಪನ ಬರೆದ ವಿದ್ಯಾರ್ಥಿಗಳಿಗಿಂತ ಹೆಚ್ಚು ಇರಲು ಸಾಧ್ಯವಿಲ್ಲ."
+        te: "40% కంటే తక్కువ వచ్చినవారు, మూల్యాంకనం రాసిన విద్యార్థుల కంటే ఎక్కువ ఉండకూడదు."
+
+fields:
+  - key: assessment_date
+    type: date
+    required: true
+    default: today
+    label: {en: Assessment date, hi: "मूल्यांकन की तारीख", kn: "ಮೌಲ್ಯಮಾಪನದ ದಿನಾಂಕ", te: "మూల్యాంకనం తేదీ"}
+    ask: {en: "Which date was the assessment?", hi: "मूल्यांकन किस तारीख को हुआ?", kn: "ಮೌಲ್ಯಮಾಪನ ಯಾವ ದಿನಾಂಕದಂದು ನಡೆಯಿತು?", te: "మూల్యాంకనం ఏ తేదీన జరిగింది?"}
+
+  - key: grade
+    type: choice
+    required: true
+    options: [6, 7, 8]
+    label: {en: Grade, hi: "कक्षा", kn: "ತರಗತಿ", te: "తరగతి"}
+    ask: {en: "Which grade - 6, 7 or 8?", hi: "कौन सी कक्षा - 6, 7 या 8?", kn: "ಯಾವ ತರಗತಿ - 6, 7 ಅಥವಾ 8?", te: "ఏ తరగతి - 6, 7 లేదా 8?"}
+
+  - key: subject
+    type: choice
+    required: true
+    options: [science, maths]
+    option_labels:
+      science: {en: "Science", hi: "विज्ञान", kn: "ವಿಜ್ಞಾನ", te: "విజ్ఞాన శాస్త్రం"}
+      maths: {en: "Maths", hi: "गणित", kn: "ಗಣಿತ", te: "గణితం"}
+    label: {en: Subject, hi: "विषय", kn: "ವಿಷಯ", te: "విషయం"}
+    ask: {en: "Science or maths?", hi: "विज्ञान या गणित?", kn: "ವಿಜ್ಞಾನವೇ ಅಥವಾ ಗಣಿತವೇ?", te: "విజ్ఞాన శాస్త్రమా, గణితమా?"}
+
+  - key: students_assessed
+    type: integer
+    required: true
+    min: 0
+    max: 200
+    label: {en: Students assessed, hi: "मूल्यांकन देने वाले छात्र", kn: "ಮೌಲ್ಯಮಾಪನ ಬರೆದ ವಿದ್ಯಾರ್ಥಿಗಳು", te: "మూల్యాంకనం రాసిన విద్యార్థులు"}
+    ask: {en: "How many students took the assessment?", hi: "कितने छात्रों ने मूल्यांकन दिया?", kn: "ಎಷ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು ಮೌಲ್ಯಮಾಪನ ಬರೆದರು?", te: "ఎంత మంది విద్యార్థులు మూల్యాంకనం రాశారు?"}
+
+  - key: average_score_pct
+    type: number
+    required: true
+    min: 0
+    max: 100
+    label: {en: "Average score (%)", hi: "औसत अंक (%)", kn: "ಸರಾಸರಿ ಅಂಕ (%)", te: "సగటు మార్కులు (%)"}
+    ask: {en: "What was the class average, as a percentage?", hi: "कक्षा का औसत कितने प्रतिशत रहा?", kn: "ತರಗತಿಯ ಸರಾಸರಿ ಎಷ್ಟು ಶೇಕಡಾ ಬಂತು?", te: "తరగతి సగటు ఎంత శాతం వచ్చింది?"}
+
+  - key: students_below_40
+    type: integer
+    required: true
+    min: 0
+    max: 200
+    label: {en: "Students below 40%", hi: "40% से कम वाले छात्र", kn: "40% ಕ್ಕಿಂತ ಕಡಿಮೆ ಪಡೆದ ವಿದ್ಯಾರ್ಥಿಗಳು", te: "40% కంటే తక్కువ వచ్చిన విద్యార్థులు"}
+    ask: {en: "How many students scored below 40%?", hi: "कितने छात्रों के 40% से कम अंक आए?", kn: "ಎಷ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು 40% ಕ್ಕಿಂತ ಕಡಿಮೆ ಅಂಕ ಪಡೆದರು?", te: "ఎంత మంది విద్యార్థులకు 40% కంటే తక్కువ వచ్చాయి?"}
+
+  - key: notes
+    type: text
+    required: false
+    label: {en: Notes, hi: "टिप्पणी", kn: "ಟಿಪ್ಪಣಿ", te: "గమనికలు"}
+    ask: {en: "Anything to add about how the class did?", hi: "कक्षा के प्रदर्शन के बारे में कुछ और बताना है?", kn: "ತರಗತಿ ಹೇಗೆ ಮಾಡಿತು ಎಂಬ ಬಗ್ಗೆ ಏನಾದರೂ ಸೇರಿಸಬೇಕೇ?", te: "తరగతి ఎలా చేసిందో ఇంకేమైనా చెప్పాలా?"}

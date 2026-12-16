@@ -1,0 +1,48 @@
+# How IMIS export columns map to Awaaz. The column names below are a GUESS
+# used by the mock export; replace the right-hand side with the real IMIS
+# column names (or API fields) once we see an actual export. Nothing else in
+# the code needs to change.
+
+schools:
+  imis_code: school_code
+  name: school_name
+  state_code: state_code
+  state_name: state_name
+  district_code: district_code
+  district_name: district_name
+  block_code: block_code
+  block_name: block_name
+  cluster_code: cluster_code
+  cluster_name: cluster_name
+  management: management
+  lowest_grade: lowest_class
+  highest_grade: highest_class
+  enrolment: total_enrolment
+  programmes: programmes          # ";"-separated programme codes
+
+users:
+  imis_user_id: user_id
+  name: full_name
+  role: designation
+  phone: mobile                  # stored masked only (last 4 digits)
+  language: preferred_language
+  scope_level: jurisdiction_level
+  scope_code: jurisdiction_code
+  programmes: programmes         # ";"-separated programme codes
+
+# IMIS designation -> Awaaz role
+roles:
+  Teacher: teacher
+  Head Teacher: head_teacher
+  CRP: crp
+  BRP: brp
+  Programme Lead: programme_lead
+  Leadership: leadership
+  Admin: admin
+
+# IMIS language -> Awaaz language code
+languages:
+  English: en
+  Hindi: hi
+  Kannada: kn
+  Telugu: te

@@ -1,0 +1,126 @@
+# Programme setup (seed). Level 1 = programmes, level 2 = views inside each.
+# Names follow how Mantra4Change talks about its work. Edit here, re-run the seed.
+#
+# view.kind:
+#   overview   - programme summary cards + block table (metrics listed in `cards`)
+#   templates  - reports from the templates attached to this view
+#   module     - shared module reused by several programmes (MIP)
+# view.builder: which view in app/business_logic/dashboard.py draws the tab (its cards,
+#   charts, area table and schools to follow up). Without one, a tab shows report counts.
+#
+# Metric codes in `cards` are implemented in app/business_logic/dashboard.py.
+
+programmes:
+  - code: step
+    name: STEP
+    description: School Transformation & Empowerment Programme - school leaders, teachers and CRPs improving learning across four indicator areas.
+    sort_order: 1
+    status: active
+    indicators:
+      - code: student_learning
+        name: Student learning outcomes
+        definition: Average assessment score (%) from monthly indicator check-ins
+      - code: teacher_performance
+        name: Teacher performance
+        definition: Average teacher practice score (1-4) from check-ins and CRP observations
+      - code: leadership_growth
+        name: Leadership growth
+        definition: Share of schools whose head teacher goal is in progress or achieved
+      - code: community_engagement
+        name: Community engagement
+        definition: Share of schools that held an SDMC / parents meeting this month
+    views:
+      - code: overview
+        name: Overview
+        kind: overview
+        cards: [step.schools, step.checkin_rate, step.attendance, step.learning, step.teacher_practice, step.crp_coverage]
+        table: step.blocks
+      - code: indicators
+        name: Indicators
+        kind: templates
+        builder: step.indicators
+      - code: mip
+        name: Improvement projects (MIP)
+        kind: module
+        module: mip
+        builder: mip
+      - code: cluster_visits
+        name: Cluster & CRP visits
+        kind: templates
+        builder: step.cluster_visits
+      - code: stem_labs
+        name: STEM labs
+        kind: templates
+        builder: step.stem_labs
+
+  - code: pbl
+    name: PBL
+    description: Project-Based Learning in science and maths for grades 6-8, with Education Above All. BRPs visit schools and observe classrooms.
+    sort_order: 2
+    status: active
+    indicators:
+      - code: schools_running
+        name: Schools running PBL
+        definition: Programme schools with at least one PBL session logged in the last 21 days of the period
+      - code: brp_coverage
+        name: BRP visit coverage
+        definition: Programme schools visited by a BRP in the last 30 days of the period
+      - code: observation_score
+        name: Classroom observation score
+        definition: Average BRP rubric score (1-4) in the period
+    views:
+      - code: overview
+        name: Overview
+        kind: overview
+        cards: [pbl.schools_running, pbl.sessions, pbl.teachers_active, pbl.brp_coverage, pbl.observation_score, pbl.needs_attention]
+        table: pbl.blocks
+      - code: sessions
+        name: Sessions
+        kind: templates
+        builder: pbl.sessions
+      - code: brp_visits
+        name: BRP visits & observations
+        kind: templates
+        builder: pbl.brp_visits
+      - code: assessments
+        name: Assessments
+        kind: templates
+        builder: pbl.assessments
+
+  - code: shikshagraha
+    name: Shikshagraha
+    description: Shikshagraha (with ShikshaLokam) - school and system leaders running Micro Improvement Projects. Awaaz feeds MIP progress; it does not replace the ShikshaLokam apps.
+    sort_order: 3
+    status: active
+    indicators:
+      - code: mip_active
+        name: Schools with an active improvement project
+        definition: Schools with a MIP update in the period
+    views:
+      - code: overview
+        name: Overview
+        kind: overview
+        cards: [mip.schools_with_projects, mip.updates, mip.started, mip.in_progress, mip.submitted, mip.avg_progress]
+        table: mip.blocks
+      - code: mip
+        name: Improvement projects (MIP)
+        kind: module
+        module: mip
+        builder: mip
+      - code: districts
+        name: Districts
+        kind: templates
+        builder: mip.districts
+
+  - code: missing_millions
+    name: Missing Millions
+    description: Overview only in the demo. Templates to be designed with the programme team.
+    sort_order: 4
+    status: overview_only
+    indicators: []
+    views:
+      - code: overview
+        name: Overview
+        kind: overview
+        cards: [common.schools, common.reports, common.reporters]
+        table: common.blocks

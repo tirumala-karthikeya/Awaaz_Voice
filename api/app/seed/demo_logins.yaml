@@ -1,0 +1,21 @@
+# Users shown on the demo login screen (one per role / scope worth showing).
+# IDs refer to users in the (mock) IMIS export.
+demo_logins:
+  - imis_user_id: DEMO-LEAD
+    label: Leadership - all programmes, all states
+  - imis_user_id: DEMO-PL-KA
+    label: Programme lead - Karnataka (STEP, Shikshagraha, Missing Millions)
+  - imis_user_id: DEMO-PL-BR
+    label: Programme lead - Bihar (PBL, Shikshagraha)
+  - imis_user_id: DEMO-BRP-A
+    label: BRP - Block A, Bihar (Hindi)
+  - imis_user_id: DEMO-CRP-G1
+    label: CRP - Cluster G1, Karnataka (Kannada)
+  - imis_user_id: DEMO-CRP-G2
+    label: CRP - Cluster G2, Karnataka border (Telugu)
+  - imis_user_id: DEMO-HT-KA
+    label: Head teacher - one STEP school, Karnataka (Kannada)
+  - imis_user_id: DEMO-HT-BR
+    label: Head teacher - one PBL school, Bihar (Hindi)
+  - imis_user_id: DEMO-T-BR
+    label: Teacher - PBL only, Bihar (Hindi) - sees no programme tabs

@@ -1,0 +1,114 @@
+# MOCK template for the demo - to be reviewed with the PBL team.
+# Hindi text is a draft: needs review by a native speaker before field use.
+code: pbl_brp_visit
+name: BRP school visit
+version: 1
+programmes: [pbl]
+view: brp_visits
+roles: [brp, programme_lead]
+channels: [voice, call, form, photo]
+description: A BRP visits a PBL school, observes one classroom and notes what the school needs.
+
+flow:
+  opening:
+    en: "Tell me about your school visit - which class you saw, how the PBL session went, and anything the school needs."
+    hi: "अपने स्कूल विज़िट के बारे में बताइए - कौन सी कक्षा देखी, PBL सत्र कैसा रहा, और स्कूल को किस चीज़ की ज़रूरत है।"
+    kn: "ನಿಮ್ಮ ಶಾಲಾ ಭೇಟಿಯ ಬಗ್ಗೆ ಹೇಳಿ - ಯಾವ ತರಗತಿಯನ್ನು ನೋಡಿದಿರಿ, PBL ಅವಧಿ ಹೇಗೆ ನಡೆಯಿತು, ಮತ್ತು ಶಾಲೆಗೆ ಏನು ಬೇಕು."
+    te: "మీ పాఠశాల సందర్శన గురించి చెప్పండి - ఏ తరగతిని చూశారు, PBL సెషన్ ఎలా జరిగింది, పాఠశాలకు ఏమి కావాలి."
+  rules:
+    - left: students_present
+      op: "<="
+      right: students_enrolled
+      message:
+        en: "Students present cannot be more than students enrolled."
+        hi: "उपस्थित छात्र, नामांकित छात्रों से ज़्यादा नहीं हो सकते।"
+
+        kn: "ಹಾಜರಿದ್ದ ವಿದ್ಯಾರ್ಥಿಗಳು ದಾಖಲಾದ ವಿದ್ಯಾರ್ಥಿಗಳಿಗಿಂತ ಹೆಚ್ಚು ಇರಲು ಸಾಧ್ಯವಿಲ್ಲ."
+        te: "హాజరైన విద్యార్థులు నమోదైన విద్యార్థుల కంటే ఎక్కువ ఉండకూడదు."
+fields:
+  - key: visit_date
+    type: date
+    required: true
+    default: today
+    label: {en: Visit date, hi: विज़िट की तारीख, kn: "ಭೇಟಿಯ ದಿನಾಂಕ", te: "సందర్శన తేదీ"}
+    ask: {en: "Which date was this visit?", hi: "यह विज़िट किस तारीख को हुई?", kn: "ಈ ಭೇಟಿ ಯಾವ ದಿನಾಂಕದಂದು ನಡೆಯಿತು?", te: "ఈ సందర్శన ఏ తేదీన జరిగింది?"}
+
+  - key: grade
+    type: choice
+    required: true
+    options: [6, 7, 8]
+    label: {en: Grade observed, hi: कौन सी कक्षा देखी, kn: "ವೀಕ್ಷಿಸಿದ ತರಗತಿ", te: "చూసిన తరగతి"}
+    ask: {en: "Which grade did you observe - 6, 7 or 8?", hi: "आपने कौन सी कक्षा देखी - 6, 7 या 8?", kn: "ಯಾವ ತರಗತಿಯನ್ನು ವೀಕ್ಷಿಸಿದಿರಿ - 6, 7 ಅಥವಾ 8?", te: "ఏ తరగతిని చూశారు - 6, 7 లేదా 8?"}
+
+  - key: subject
+    type: choice
+    required: true
+    options: [science, maths]
+    option_labels:
+      science: {en: "Science", hi: "विज्ञान", kn: "ವಿಜ್ಞಾನ", te: "విజ్ఞాన శాస్త్రం"}
+      maths: {en: "Maths", hi: "गणित", kn: "ಗಣಿತ", te: "గణితం"}
+    label: {en: Subject, hi: विषय, kn: "ವಿಷಯ", te: "విషయం"}
+    ask: {en: "Was it a science or a maths session?", hi: "सत्र विज्ञान का था या गणित का?", kn: "ಅದು ವಿಜ್ಞಾನ ಅವಧಿಯೇ ಅಥವಾ ಗಣಿತ ಅವಧಿಯೇ?", te: "అది విజ్ఞాన శాస్త్రం సెషనా, గణితం సెషనా?"}
+
+  - key: session_observed
+    type: boolean
+    required: true
+    label: {en: PBL session observed, hi: PBL सत्र देखा, kn: "PBL ಅವಧಿ ವೀಕ್ಷಿಸಲಾಗಿದೆ", te: "PBL సెషన్ చూశారు"}
+    ask: {en: "Did you see a PBL session happening in the class?", hi: "क्या आपने कक्षा में PBL सत्र होते हुए देखा?", kn: "ತರಗತಿಯಲ್ಲಿ PBL ಅವಧಿ ನಡೆಯುತ್ತಿರುವುದನ್ನು ನೋಡಿದಿರಾ?", te: "తరగతిలో PBL సెషన్ జరుగుతుండటం చూశారా?"}
+
+  - key: observation_score
+    type: integer
+    required: true
+    min: 1
+    max: 4
+    show_if: {field: session_observed, op: "==", value: true}
+    label: {en: Observation score (1-4), hi: अवलोकन अंक (1-4), kn: "ವೀಕ್ಷಣೆ ಅಂಕ (1-4)", te: "పరిశీలన స్కోరు (1-4)"}
+    ask: {en: "On the observation rubric, what score from 1 to 4 would you give the session?", hi: "अवलोकन रूब्रिक पर, आप सत्र को 1 से 4 में कितने अंक देंगे?", kn: "ವೀಕ್ಷಣಾ ಮಾನದಂಡದ ಪ್ರಕಾರ ಈ ಅವಧಿಗೆ 1 ರಿಂದ 4 ರಲ್ಲಿ ಎಷ್ಟು ಅಂಕ ಕೊಡುತ್ತೀರಿ?", te: "పరిశీలన రూబ్రిక్ ప్రకారం ఈ సెషన్‌కు 1 నుంచి 4 లో ఎంత స్కోరు ఇస్తారు?"}
+
+  - key: students_enrolled
+    type: integer
+    required: true
+    min: 0
+    max: 200
+    label: {en: Students enrolled in the class, hi: कक्षा में नामांकित छात्र, kn: "ತರಗತಿಯಲ್ಲಿ ದಾಖಲಾದ ವಿದ್ಯಾರ್ಥಿಗಳು", te: "తరగతిలో నమోదైన విద్యార్థులు"}
+    ask: {en: "How many students are enrolled in that class?", hi: "उस कक्षा में कितने छात्र नामांकित हैं?", kn: "ಆ ತರಗತಿಯಲ್ಲಿ ಎಷ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು ದಾಖಲಾಗಿದ್ದಾರೆ?", te: "ఆ తరగతిలో ఎంత మంది విద్యార్థులు నమోదై ఉన్నారు?"}
+
+  - key: students_present
+    type: integer
+    required: true
+    min: 0
+    max: 200
+    label: {en: Students present, hi: उपस्थित छात्र, kn: "ಹಾಜರಿದ್ದ ವಿದ್ಯಾರ್ಥಿಗಳು", te: "హాజరైన విద్యార్థులు"}
+    ask: {en: "How many students were present?", hi: "कितने छात्र उपस्थित थे?", kn: "ಎಷ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು ಹಾಜರಿದ್ದರು?", te: "ఎంత మంది విద్యార్థులు హాజరయ్యారు?"}
+
+  - key: materials_available
+    type: boolean
+    required: true
+    label: {en: PBL materials available, hi: PBL सामग्री उपलब्ध, kn: "PBL ಸಾಮಗ್ರಿಗಳು ಲಭ್ಯವಿವೆ", te: "PBL సామగ్రి అందుబాటులో ఉంది"}
+    ask: {en: "Did the class have the materials it needed for the project?", hi: "क्या कक्षा के पास प्रोजेक्ट के लिए ज़रूरी सामग्री थी?", kn: "ಪ್ರಾಜೆಕ್ಟ್‌ಗೆ ಬೇಕಾದ ಸಾಮಗ್ರಿಗಳು ತರಗತಿಯಲ್ಲಿ ಇದ್ದವೇ?", te: "ప్రాజెక్ట్‌కు కావలసిన సామగ్రి తరగతిలో ఉందా?"}
+
+  - key: materials_missing
+    type: text
+    required: true
+    show_if: {field: materials_available, op: "==", value: false}
+    label: {en: Materials missing, hi: कौन सी सामग्री नहीं थी, kn: "ಇಲ್ಲದ ಸಾಮಗ್ರಿಗಳು", te: "లేని సామగ్రి"}
+    ask: {en: "Which materials were missing?", hi: "कौन सी सामग्री नहीं थी?", kn: "ಯಾವ ಸಾಮಗ್ರಿಗಳು ಇರಲಿಲ್ಲ?", te: "ఏ సామగ్రి లేదు?"}
+
+  - key: support_needed
+    type: multi_choice
+    required: false
+    options: [materials, teacher_training, timetable_slot, community_support, none]
+    option_labels:
+      materials: {en: "Materials", hi: "सामग्री", kn: "ಸಾಮಗ್ರಿ", te: "సామగ్రి"}
+      teacher_training: {en: "Teacher training", hi: "शिक्षक प्रशिक्षण", kn: "ಶಿಕ್ಷಕರ ತರಬೇತಿ", te: "ఉపాధ్యాయ శిక్షణ"}
+      timetable_slot: {en: "Time in the timetable", hi: "समय-सारणी में समय", kn: "ವೇಳಾಪಟ್ಟಿಯಲ್ಲಿ ಸಮಯ", te: "టైమ్‌టేబుల్‌లో సమయం"}
+      community_support: {en: "Community support", hi: "समुदाय का सहयोग", kn: "ಸಮುದಾಯದ ಬೆಂಬಲ", te: "సమాజ సహకారం"}
+      none: {en: "None", hi: "कोई नहीं", kn: "ಯಾವುದೂ ಇಲ್ಲ", te: "ఏమీ అవసరం లేదు"}
+    label: {en: Support the school needs, hi: स्कूल को किस मदद की ज़रूरत है, kn: "ಶಾಲೆಗೆ ಬೇಕಾದ ಬೆಂಬಲ", te: "పాఠశాలకు కావలసిన సహాయం"}
+    ask: {en: "Does the school need any support - materials, teacher training, a timetable slot, or community support?", hi: "क्या स्कूल को कोई मदद चाहिए - सामग्री, शिक्षक प्रशिक्षण, समय-सारणी में समय, या समुदाय का सहयोग?", kn: "ಶಾಲೆಗೆ ಯಾವುದಾದರೂ ಬೆಂಬಲ ಬೇಕೇ - ಸಾಮಗ್ರಿಗಳು, ಶಿಕ್ಷಕರ ತರಬೇತಿ, ವೇಳಾಪಟ್ಟಿಯಲ್ಲಿ ಸಮಯ, ಅಥವಾ ಸಮುದಾಯದ ಬೆಂಬಲ?", te: "పాఠశాలకు ఏదైనా సహాయం కావాలా - సామగ్రి, ఉపాధ్యాయ శిక్షణ, టైమ్‌టేబుల్‌లో సమయం, లేదా సమాజ సహకారం?"}
+
+  - key: notes
+    type: text
+    required: false
+    label: {en: Other notes, hi: अन्य बातें, kn: "ಇತರ ಟಿಪ್ಪಣಿಗಳು", te: "ఇతర గమనికలు"}
+    ask: {en: "Anything else you want to record?", hi: "कुछ और जो आप दर्ज करना चाहें?", kn: "ಇನ್ನೇನಾದರೂ ದಾಖಲಿಸಬೇಕೇ?", te: "ఇంకా ఏమైనా నమోదు చేయాలనుకుంటున్నారా?"}

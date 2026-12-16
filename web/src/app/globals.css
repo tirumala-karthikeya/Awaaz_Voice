@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Awaaz tokens - see docs/design-system.md. Contrast checked to WCAG AA. */
+:root {
+  color-scheme: light;
+
+  /* ShikshaGraha light theme: colours from shikshagraha.org (its stylesheet and logo). */
+  --board: #ffffff;        /* the band: header bar, white like the ShikshaGraha header */
+  --board-deep: #f3eef9;   /* soft lavender: hero bands, the current nav item, call bars */
+  --board-ink: #382280;    /* deep indigo, the logo wordmark (12.3:1 on white, 10.8:1 on lavender) */
+  --board-muted: #5c5670;  /* secondary text on the band (7.0:1 / 6.1:1) */
+  --board-line: #e6e1ee;   /* the band's bottom edge and dividers */
+  --chalk: #7f3289;        /* plum: the one highlight on the band - headline figure, wordmark, selected tab (7.7:1) */
+  --chalk-ink: #ffffff;    /* text on chalk (7.7:1) */
+  --action: #7f3289;       /* plum, the ShikshaGraha button colour: primary buttons and links (7.2:1 on paper) */
+  --action-deep: #572e91;  /* purple: hover and pressed */
+
+  --paper: #f7f6f9;        /* page background: light grey with a hint of lavender */
+  --surface: #ffffff;
+  --ink: #211a33;          /* 15:1 on paper */
+  --muted: #5c5670;        /* 6.5:1 on paper */
+  --line: #e6e1ee;         /* hairlines */
+  --line-strong: #8a839c;  /* input borders, 3.6:1 on white */
+  --focus: #d01f44;        /* ShikshaGraha crimson (4.9:1 on paper, 4.4:1 on lavender) */
+  --selection: #dccbf0;
+
+  /* the speaking logo: the ShikshaGraha sunburst, indigo to orange */
+  --wave-1: #382280;
+  --wave-2: #572e91;
+  --wave-3: #7f3289;
+  --wave-4: #d01f44;
+  --wave-5: #fa830b;
+
+  /* data - purple and orange from the ShikshaGraha logo (CVD-safe pair, 3:1+ on white) */
+  --series-1: #572e91;     /* purple */
+  --series-2: #d4680a;     /* orange */
+  --ordinal-1: #c3b4e8;    /* started */
+  --ordinal-2: #8a69c9;    /* in progress */
+  --ordinal-3: #382280;    /* submitted */
+
+  /* status - reserved: only when the colour means good / watch / needs support */
+  --good: #1d7a46;
+  --good-wash: #e7f3ec;
+  --warn: #9a5b00;
+  --warn-wash: #fbf0df;
+  --bad: #b3261e;
+  --bad-wash: #fbe9e7;
+
+  --font-stack: var(--font-latin), var(--font-kannada), var(--font-devanagari), var(--font-telugu), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper font-sans text-sm text-ink antialiased;
+    font-feature-settings: "kern";
+  }
+  h1, h2, h3 {
+    font-stretch: 90%;
+    @apply font-semibold;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  /* numbers that line up in columns */
+  td, th, .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: var(--selection);
+    color: var(--ink);
+  }
+}
+
+@layer utilities {
+  /* Anek's width axis: used on purpose, not everywhere */
+  .stretch-condensed { font-stretch: 78%; }
+  .stretch-semi { font-stretch: 90%; }
+  .stretch-normal { font-stretch: 100%; }
+  .stretch-wide { font-stretch: 112%; }
+}
+
+/* The speaking logo (voice-loader.tsx). Bars grow from the middle, each with its own rhythm. */
+.voice-mark { display: inline-flex; align-items: center; flex-shrink: 0; }
+.voice-mark > span { display: block; border-radius: 9999px; background: currentColor; }
+.voice-mark-sm { height: 0.875rem; gap: 2px; }
+.voice-mark-sm > span { width: 2.5px; }
+.voice-mark-md { height: 1.75rem; gap: 3px; }
+.voice-mark-md > span { width: 4px; }
+.voice-mark-lg { height: 3.5rem; gap: 6px; }
+.voice-mark-lg > span { width: 8px; }
+.voice-mark-brand > span:nth-child(1) { background: var(--wave-1); }
+.voice-mark-brand > span:nth-child(2) { background: var(--wave-2); }
+.voice-mark-brand > span:nth-child(3) { background: var(--wave-3); }
+.voice-mark-brand > span:nth-child(4) { background: var(--wave-4); }
+.voice-mark-brand > span:nth-child(5) { background: var(--wave-5); }
+.voice-mark.is-speaking > span { animation: awaaz-speak 1.1s ease-in-out infinite; }
+.voice-mark.is-speaking > span:nth-child(1) { animation-duration: 1.05s; animation-delay: -0.85s; }
+.voice-mark.is-speaking > span:nth-child(2) { animation-duration: 0.9s; animation-delay: -0.2s; }
+.voice-mark.is-speaking > span:nth-child(3) { animation-duration: 1.25s; animation-delay: -0.55s; }
+.voice-mark.is-speaking > span:nth-child(4) { animation-duration: 0.95s; animation-delay: -0.35s; }
+.voice-mark.is-speaking > span:nth-child(5) { animation-duration: 1.15s; animation-delay: -0.7s; }
+@keyframes awaaz-speak {
+  0%, 100% { height: 28%; }
+  20% { height: 100%; }
+  45% { height: 52%; }
+  70% { height: 84%; }
+}
+
+/* The page loader waits 200ms before it shows, so quick pages do not flash it. */
+.page-loader { animation: awaaz-fade-in 0.3s ease-out 0.2s both; }
+@keyframes awaaz-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* The home page's one moment: the voice note plays, then the report fills in, once. */
+.hero-reveal { animation: awaaz-reveal 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0s); }
+@keyframes awaaz-reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.hero-speak.is-speaking > span { animation-iteration-count: 3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-mark.is-speaking > span { animation: none; }
+  .hero-reveal, .page-loader { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .chart-mark { forced-color-adjust: none; }
+}
+
+/* Tab rows that scroll sideways on phones: fade the right edge so it is clear there is more. */
+@media (max-width: 639px) {
+  .tabs-scroll {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+}
+
+/* Printing a summary: print the band as plain ink on white. */
+@media print {
+  .on-board { background: none !important; }
+  .on-board, .on-board * { color: var(--ink) !important; }
+  body { background: #fff; }
+}

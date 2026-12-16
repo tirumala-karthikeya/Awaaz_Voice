@@ -1,0 +1,32 @@
+[project]
+name = "awaaz-api"
+version = "0.1.0"
+description = "Awaaz: voice-first programme reporting for Mantra4Change (FastAPI backend)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "sqlalchemy>=2.0.36",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.6",
+    "httpx>=0.28",
+    "pyyaml>=6.0",
+    "pyjwt>=2.10",
+    "python-multipart>=0.0.20",
+    "livekit-api>=2.0",
+]
+
+[project.optional-dependencies]
+agent = [
+    "livekit-agents>=1.9,<2",
+    "livekit-plugins-deepgram>=1.9,<2",
+    "livekit-plugins-elevenlabs>=1.9,<2",
+    "livekit-plugins-sarvam>=1.9,<2",
+    "livekit-plugins-silero>=1.9,<2",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

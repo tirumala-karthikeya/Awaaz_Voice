@@ -1,0 +1,95 @@
+# Awaaz local demo:  cp .env.example .env  (add keys later)  &&  docker compose up --build
+# Then open http://localhost:3000
+#
+# The live call (LiveKit server + Awaaz agent) is a separate profile, because the agent image is large:
+#   docker compose --profile live-call up --build
+# Without LIVEKIT_* lines in .env it uses the local dev server's fixed values; speech keys are still needed.
+# The live call is offered only while the LiveKit server answers.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: awaaz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-awaaz-local-only}
+      POSTGRES_DB: awaaz
+    volumes:
+      - awaaz-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U awaaz -d awaaz"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./api
+      target: api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://awaaz:${POSTGRES_PASSWORD:-awaaz-local-only}@db:5432/awaaz
+      # Live call: values from .env win; otherwise the local dev LiveKit server (profile "live-call").
+      LIVEKIT_URL: ${LIVEKIT_URL:-ws://livekit:7880}
+      LIVEKIT_PUBLIC_URL: ${LIVEKIT_PUBLIC_URL:-ws://localhost:7880}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-secret}
+    depends_on:
+      db:
+        condition: service_healthy
+    # Exposed for local debugging (http://localhost:8000/docs). In production only the web container is public.
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+    environment:
+      AWAAZ_API_URL: http://api:8000
+      # Local http demo only. Remove when served over HTTPS (needed anyway for the microphone on phones),
+      # and set AWAAZ_HTTPS=true to send the HSTS header.
+      AWAAZ_INSECURE_COOKIE: "true"
+      # Lets the browser reach the live call's server (Content-Security-Policy connect-src).
+      AWAAZ_LIVEKIT_URL: ${LIVEKIT_PUBLIC_URL:-ws://localhost:7880}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+  # --- live call (profile "live-call") ---
+  # LiveKit in dev mode: fixed dev keys, for this machine only. In production use LiveKit Cloud
+  # or a configured server, and drop this service.
+  livekit:
+    profiles: ["live-call"]
+    image: livekit/livekit-server:v1.13
+    command: --dev --bind 0.0.0.0 --node-ip 127.0.0.1
+    ports:
+      - "7880:7880"      # signalling (browser and agent)
+      - "7881:7881"      # WebRTC over TCP
+      - "7882:7882/udp"  # WebRTC over UDP
+
+  agent:
+    profiles: ["live-call"]
+    build:
+      context: ./api
+      target: agent
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://awaaz:${POSTGRES_PASSWORD:-awaaz-local-only}@db:5432/awaaz
+      LIVEKIT_URL: ws://127.0.0.1:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-secret}
+    # Shares the LiveKit container's network, so the server's 127.0.0.1 media address reaches the agent too.
+    network_mode: "service:livekit"
+    depends_on:
+      livekit:
+        condition: service_started
+      api:
+        condition: service_healthy
+
+volumes:
+  awaaz-db:

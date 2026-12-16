@@ -1,0 +1,25 @@
+.env
+.env.*
+!.env.example
+
+# python
+api/.venv/
+__pycache__/
+.pytest_cache/
+api/*.db
+api/data/
+api/eval/results/
+api/eval/clips/*
+!api/eval/clips/.gitkeep
+
+# node
+web/node_modules/
+web/.next/
+web/next-env.d.ts
+*.tsbuildinfo
+web/test-results/
+web/playwright-report/
+
+# os / tooling
+.DS_Store
+.ruff_cache/

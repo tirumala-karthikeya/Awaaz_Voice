@@ -1,0 +1,102 @@
+# MOCK template for the demo - one monthly check-in covering STEP's four
+# indicator areas. Kannada text is a draft for native-speaker review.
+code: step_indicator_checkin
+name: STEP monthly indicator check-in
+version: 1
+programmes: [step]
+view: indicators
+roles: [head_teacher, crp]
+channels: [voice, call, form]
+description: Head teacher (or CRP) reports the month's numbers for learning, teaching, leadership and community.
+
+flow:
+  opening:
+    en: "Let's do this month's STEP check-in. Tell me about attendance, any assessment you ran, classroom observations and the parents' meeting."
+    hi: "चलिए इस महीने का STEP चेक-इन करते हैं। उपस्थिति, कोई आकलन, कक्षा अवलोकन और अभिभावकों की बैठक के बारे में बताइए।"
+    kn: "ಈ ತಿಂಗಳ STEP ಮಾಹಿತಿಯನ್ನು ದಾಖಲಿಸೋಣ. ಹಾಜರಾತಿ, ನಡೆಸಿದ ಮೌಲ್ಯಮಾಪನ, ತರಗತಿ ವೀಕ್ಷಣೆ ಮತ್ತು ಪೋಷಕರ ಸಭೆಯ ಬಗ್ಗೆ ಹೇಳಿ."
+    te: "ఈ నెల STEP చెక్-ఇన్ చేద్దాం. హాజరు, ఏదైనా మూల్యాంకనం, తరగతి పరిశీలనలు, తల్లిదండ్రుల సమావేశం గురించి చెప్పండి."
+  rules: []
+
+fields:
+  - key: month
+    type: month
+    required: true
+    default: this_month
+    label: {en: Month, hi: "महीना", kn: ತಿಂಗಳು, te: "నెల"}
+    ask: {en: "Which month is this check-in for?", hi: "यह चेक-इन किस महीने का है?", kn: "ಇದು ಯಾವ ತಿಂಗಳ ಮಾಹಿತಿ?", te: "ఈ చెక్-ఇన్ ఏ నెలకు?"}
+
+  # Student learning outcomes
+  - key: attendance_pct
+    type: number
+    required: true
+    min: 0
+    max: 100
+    label: {en: Average student attendance (%), hi: "औसत छात्र उपस्थिति (%)", kn: ಸರಾಸರಿ ವಿದ್ಯಾರ್ಥಿ ಹಾಜರಾತಿ (%), te: "సగటు విద్యార్థుల హాజరు (%)"}
+    ask: {en: "What was the average student attendance this month, in percent?", hi: "इस महीने औसत छात्र उपस्थिति कितने प्रतिशत रही?", kn: "ಈ ತಿಂಗಳ ಸರಾಸರಿ ವಿದ್ಯಾರ್ಥಿ ಹಾಜರಾತಿ ಎಷ್ಟು ಶೇಕಡಾ?", te: "ఈ నెల సగటు విద్యార్థుల హాజరు ఎన్ని శాతం?"}
+
+  - key: assessment_done
+    type: boolean
+    required: true
+    label: {en: Learning assessment done, hi: "सीखने का आकलन हुआ", kn: ಕಲಿಕಾ ಮೌಲ್ಯಮಾಪನ ನಡೆಯಿತೇ, te: "అభ్యసన మూల్యాంకనం జరిగింది"}
+    ask: {en: "Did the school run a learning assessment this month?", hi: "क्या इस महीने स्कूल ने सीखने का आकलन किया?", kn: "ಈ ತಿಂಗಳು ಕಲಿಕಾ ಮೌಲ್ಯಮಾಪನ ನಡೆಸಿದಿರಾ?", te: "ఈ నెల పాఠశాల అభ్యసన మూల్యాంకనం చేసిందా?"}
+
+  - key: assessment_avg_pct
+    type: number
+    required: true
+    min: 0
+    max: 100
+    show_if: {field: assessment_done, op: "==", value: true}
+    label: {en: Average assessment score (%), hi: "आकलन का औसत अंक (%)", kn: ಸರಾಸರಿ ಮೌಲ್ಯಮಾಪನ ಅಂಕ (%), te: "మూల్యాంకన సగటు స్కోరు (%)"}
+    ask: {en: "What was the average score, in percent?", hi: "औसत अंक कितने प्रतिशत रहे?", kn: "ಸರಾಸರಿ ಅಂಕ ಎಷ್ಟು ಶೇಕಡಾ?", te: "సగటు స్కోరు ఎన్ని శాతం?"}
+
+  # Teacher performance
+  - key: classroom_observations
+    type: integer
+    required: true
+    min: 0
+    max: 60
+    label: {en: Classroom observations done, hi: "किए गए कक्षा अवलोकन", kn: ನಡೆಸಿದ ತರಗತಿ ವೀಕ್ಷಣೆಗಳು, te: "చేసిన తరగతి పరిశీలనలు"}
+    ask: {en: "How many classroom observations were done this month?", hi: "इस महीने कितने कक्षा अवलोकन हुए?", kn: "ಈ ತಿಂಗಳು ಎಷ್ಟು ತರಗತಿ ವೀಕ್ಷಣೆಗಳನ್ನು ಮಾಡಲಾಯಿತು?", te: "ఈ నెల ఎన్ని తరగతి పరిశీలనలు జరిగాయి?"}
+
+  - key: teacher_practice_score
+    type: integer
+    required: true
+    min: 1
+    max: 4
+    show_if: {field: classroom_observations, op: ">", value: 0}
+    label: {en: Teacher practice score (1-4), hi: "शिक्षक अभ्यास अंक (1-4)", kn: ಶಿಕ್ಷಕರ ಬೋಧನಾ ಅಂಕ (1-4), te: "ఉపాధ్యాయ బోధనా స్కోరు (1-4)"}
+    ask: {en: "On average, what practice score from 1 to 4 did the observations give?", hi: "अवलोकनों में औसतन 1 से 4 में कितने अभ्यास अंक मिले?", kn: "ವೀಕ್ಷಣೆಗಳಲ್ಲಿ ಸರಾಸರಿ ಬೋಧನಾ ಅಂಕ 1 ರಿಂದ 4 ರಲ್ಲಿ ಎಷ್ಟು?", te: "పరిశీలనలలో సగటున 1 నుంచి 4 లో ఎంత బోధనా స్కోరు వచ్చింది?"}
+
+  # Leadership growth
+  - key: leadership_goal_status
+    type: choice
+    required: true
+    options: [not_started, in_progress, achieved]
+    option_labels:
+      not_started: {en: "Not started", hi: "शुरू नहीं हुआ", kn: "ಆರಂಭವಾಗಿಲ್ಲ", te: "ప్రారంభం కాలేదు"}
+      in_progress: {en: "In progress", hi: "चल रहा है", kn: "ಪ್ರಗತಿಯಲ್ಲಿದೆ", te: "జరుగుతోంది"}
+      achieved: {en: "Achieved", hi: "पूरा हुआ", kn: "ಸಾಧಿಸಲಾಗಿದೆ", te: "సాధించారు"}
+    label: {en: Head teacher goal, hi: "प्रधानाध्यापक का लक्ष्य", kn: ಮುಖ್ಯ ಶಿಕ್ಷಕರ ಗುರಿ, te: "ప్రధానోపాధ్యాయుల లక్ష్యం"}
+    ask: {en: "How is the head teacher's goal going - not started, in progress, or achieved?", hi: "प्रधानाध्यापक का लक्ष्य कैसा चल रहा है - शुरू नहीं हुआ, चल रहा है, या पूरा हो गया?", kn: "ಮುಖ್ಯ ಶಿಕ್ಷಕರ ಗುರಿ ಹೇಗಿದೆ - ಆರಂಭಿಸಿಲ್ಲ, ನಡೆಯುತ್ತಿದೆ, ಅಥವಾ ಸಾಧಿಸಲಾಗಿದೆ?", te: "ప్రధానోపాధ్యాయుల లక్ష్యం ఎలా ఉంది - ప్రారంభం కాలేదా, జరుగుతోందా, లేక సాధించారా?"}
+
+  # Community engagement
+  - key: sdmc_meeting_held
+    type: boolean
+    required: true
+    label: {en: SDMC / parents meeting held, hi: "SDMC / अभिभावक बैठक हुई", kn: SDMC / ಪೋಷಕರ ಸಭೆ ನಡೆಯಿತೇ, te: "SDMC / తల్లిదండ్రుల సమావేశం జరిగింది"}
+    ask: {en: "Was an SDMC or parents' meeting held this month?", hi: "क्या इस महीने SDMC या अभिभावकों की बैठक हुई?", kn: "ಈ ತಿಂಗಳು SDMC ಅಥವಾ ಪೋಷಕರ ಸಭೆ ನಡೆಯಿತೇ?", te: "ఈ నెల SDMC లేదా తల్లిదండ్రుల సమావేశం జరిగిందా?"}
+
+  - key: parents_attended
+    type: integer
+    required: true
+    min: 0
+    max: 500
+    show_if: {field: sdmc_meeting_held, op: "==", value: true}
+    label: {en: Parents who attended, hi: "आए अभिभावक", kn: ಹಾಜರಾದ ಪೋಷಕರು, te: "హాజరైన తల్లిదండ్రులు"}
+    ask: {en: "How many parents attended?", hi: "कितने अभिभावक आए?", kn: "ಎಷ್ಟು ಪೋಷಕರು ಹಾಜರಾಗಿದ್ದರು?", te: "ఎంత మంది తల్లిదండ్రులు హాజరయ్యారు?"}
+
+  - key: notes
+    type: text
+    required: false
+    label: {en: Other notes, hi: "अन्य टिप्पणियाँ", kn: ಇತರ ಟಿಪ್ಪಣಿಗಳು, te: "ఇతర గమనికలు"}
+    ask: {en: "Anything else to note this month?", hi: "इस महीने के बारे में और कुछ लिखना है?", kn: "ಈ ತಿಂಗಳ ಬಗ್ಗೆ ಇನ್ನೇನಾದರೂ ಹೇಳಬೇಕೇ?", te: "ఈ నెల గురించి ఇంకా ఏమైనా నమోదు చేయాలా?"}

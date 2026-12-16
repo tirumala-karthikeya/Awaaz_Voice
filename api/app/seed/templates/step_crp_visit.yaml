@@ -1,0 +1,83 @@
+# MOCK template for the demo. Hindi, Kannada and Telugu text is a draft for native-speaker review.
+code: step_crp_visit
+name: CRP school visit
+version: 1
+programmes: [step]
+view: cluster_visits
+roles: [crp, programme_lead]
+channels: [voice, call, form, photo]
+description: A CRP visits a STEP school in their cluster, observes classes and agrees next steps with the head teacher.
+
+flow:
+  opening:
+    en: "Tell me about your school visit - how many classes you observed, what you discussed with the head teacher, and the next steps."
+    hi: "अपने स्कूल दौरे के बारे में बताइए - कितनी कक्षाएँ देखीं, प्रधानाध्यापक से क्या बात हुई, और आगे क्या करना है।"
+    kn: "ನಿಮ್ಮ ಶಾಲಾ ಭೇಟಿಯ ಬಗ್ಗೆ ಹೇಳಿ - ಎಷ್ಟು ತರಗತಿಗಳನ್ನು ವೀಕ್ಷಿಸಿದಿರಿ, ಮುಖ್ಯ ಶಿಕ್ಷಕರೊಂದಿಗೆ ಏನು ಚರ್ಚಿಸಿದಿರಿ, ಮತ್ತು ಮುಂದಿನ ಕ್ರಮಗಳೇನು."
+    te: "మీ పాఠశాల సందర్శన గురించి చెప్పండి - ఎన్ని తరగతులు చూశారు, ప్రధానోపాధ్యాయులతో ఏమి చర్చించారు, తదుపరి చర్యలు ఏమిటి."
+  rules:
+    - left: follow_up_date
+      op: ">="
+      right: visit_date
+      message:
+        en: "The follow-up date should be after the visit date."
+        hi: "अगले दौरे की तारीख इस दौरे की तारीख के बाद होनी चाहिए।"
+        kn: "ಮುಂದಿನ ಭೇಟಿಯ ದಿನಾಂಕ ಈ ಭೇಟಿಯ ನಂತರ ಇರಬೇಕು."
+
+        te: "తదుపరి సందర్శన తేదీ ఈ సందర్శన తేదీ తర్వాత ఉండాలి."
+fields:
+  - key: visit_date
+    type: date
+    required: true
+    default: today
+    label: {en: Visit date, hi: "दौरे की तारीख", kn: ಭೇಟಿಯ ದಿನಾಂಕ, te: "సందర్శన తేదీ"}
+    ask: {en: "Which date was this visit?", hi: "यह दौरा किस तारीख को हुआ?", kn: "ಈ ಭೇಟಿ ಯಾವ ದಿನಾಂಕದಂದು ನಡೆಯಿತು?", te: "ఈ సందర్శన ఏ తేదీన జరిగింది?"}
+
+  - key: classrooms_observed
+    type: integer
+    required: true
+    min: 0
+    max: 20
+    label: {en: Classrooms observed, hi: "देखी गई कक्षाएँ", kn: ವೀಕ್ಷಿಸಿದ ತರಗತಿಗಳು, te: "చూసిన తరగతులు"}
+    ask: {en: "How many classrooms did you observe?", hi: "आपने कितनी कक्षाएँ देखीं?", kn: "ಎಷ್ಟು ತರಗತಿಗಳನ್ನು ವೀಕ್ಷಿಸಿದಿರಿ?", te: "మీరు ఎన్ని తరగతులు చూశారు?"}
+
+  - key: observation_score
+    type: integer
+    required: true
+    min: 1
+    max: 4
+    show_if: {field: classrooms_observed, op: ">", value: 0}
+    label: {en: Observation score (1-4), hi: "अवलोकन अंक (1-4)", kn: ತರಗತಿ ವೀಕ್ಷಣೆ ಅಂಕ (1-4), te: "పరిశీలన స్కోరు (1-4)"}
+    ask: {en: "On average, what score from 1 to 4 would you give the teaching you saw?", hi: "आपने जो पढ़ाई देखी, उसे औसतन 1 से 4 में कितने अंक देंगे?", kn: "ನೀವು ನೋಡಿದ ಬೋಧನೆಗೆ ಸರಾಸರಿ 1 ರಿಂದ 4 ರಲ್ಲಿ ಎಷ್ಟು ಅಂಕ ಕೊಡುತ್ತೀರಿ?", te: "మీరు చూసిన బోధనకు సగటున 1 నుంచి 4 లో ఎంత స్కోరు ఇస్తారు?"}
+
+  - key: hm_discussion_done
+    type: boolean
+    required: true
+    label: {en: Discussion with head teacher, hi: "प्रधानाध्यापक से चर्चा", kn: ಮುಖ್ಯ ಶಿಕ್ಷಕರೊಂದಿಗೆ ಚರ್ಚೆ, te: "ప్రధానోపాధ్యాయులతో చర్చ"}
+    ask: {en: "Did you have a discussion with the head teacher?", hi: "क्या आपकी प्रधानाध्यापक से चर्चा हुई?", kn: "ಮುಖ್ಯ ಶಿಕ್ಷಕರೊಂದಿಗೆ ಚರ್ಚೆ ನಡೆಯಿತೇ?", te: "ప్రధానోపాధ్యాయులతో చర్చ జరిగిందా?"}
+
+  - key: action_points
+    type: text
+    required: true
+    show_if: {field: hm_discussion_done, op: "==", value: true}
+    label: {en: Agreed next steps, hi: "तय किए गए अगले कदम", kn: ಒಪ್ಪಿಕೊಂಡ ಮುಂದಿನ ಕ್ರಮಗಳು, te: "అంగీకరించిన తదుపరి చర్యలు"}
+    ask: {en: "What next steps did you agree with the school?", hi: "स्कूल के साथ आगे के कौन से कदम तय हुए?", kn: "ಶಾಲೆಯೊಂದಿಗೆ ಯಾವ ಮುಂದಿನ ಕ್ರಮಗಳನ್ನು ಒಪ್ಪಿಕೊಂಡಿರಿ?", te: "పాఠశాలతో ఏ తదుపరి చర్యలకు అంగీకరించారు?"}
+
+  - key: follow_up_date
+    type: date
+    required: false
+    show_if: {field: hm_discussion_done, op: "==", value: true}
+    label: {en: Follow-up visit date, hi: "अगले दौरे की तारीख", kn: ಮುಂದಿನ ಭೇಟಿಯ ದಿನಾಂಕ, te: "తదుపరి సందర్శన తేదీ"}
+    ask: {en: "When is the follow-up visit?", hi: "अगला दौरा कब है?", kn: "ಮುಂದಿನ ಭೇಟಿ ಯಾವಾಗ?", te: "తదుపరి సందర్శన ఎప్పుడు?"}
+
+  - key: support_needed
+    type: multi_choice
+    required: false
+    options: [teacher_training, learning_materials, leadership_coaching, community_support, none]
+    option_labels:
+      teacher_training: {en: "Teacher training", hi: "शिक्षक प्रशिक्षण", kn: "ಶಿಕ್ಷಕರ ತರಬೇತಿ", te: "ఉపాధ్యాయ శిక్షణ"}
+      learning_materials: {en: "Learning materials", hi: "शिक्षण सामग्री", kn: "ಕಲಿಕಾ ಸಾಮಗ್ರಿ", te: "బోధనా సామగ్రి"}
+      leadership_coaching: {en: "Leadership coaching", hi: "नेतृत्व कोचिंग", kn: "ನಾಯಕತ್ವ ತರಬೇತಿ", te: "నాయకత్వ శిక్షణ"}
+      community_support: {en: "Community support", hi: "समुदाय का सहयोग", kn: "ಸಮುದಾಯದ ಬೆಂಬಲ", te: "సమాజ సహకారం"}
+      none: {en: "None", hi: "कोई नहीं", kn: "ಯಾವುದೂ ಇಲ್ಲ", te: "ఏమీ అవసరం లేదు"}
+    label: {en: Support the school needs, hi: "स्कूल को चाहिए सहायता", kn: ಶಾಲೆಗೆ ಬೇಕಾದ ಬೆಂಬಲ, te: "పాఠశాలకు కావలసిన సహాయం"}
+    ask: {en: "Does the school need any support from us?", hi: "क्या स्कूल को हमसे किसी सहायता की ज़रूरत है?", kn: "ಶಾಲೆಗೆ ನಮ್ಮಿಂದ ಯಾವುದಾದರೂ ಬೆಂಬಲ ಬೇಕೇ?", te: "పాఠశాలకు మా నుంచి ఏదైనా సహాయం కావాలా?"}

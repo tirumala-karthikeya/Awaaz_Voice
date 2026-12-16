@@ -1,0 +1,90 @@
+# MOCK template for the demo. Hindi, Kannada and Telugu text is a draft for native-speaker review.
+code: pbl_session_log
+name: PBL session log
+version: 1
+programmes: [pbl]
+view: sessions
+roles: [teacher, head_teacher]
+channels: [voice, call, form, photo]
+description: A teacher logs one PBL session - grade, subject, project, attendance and stage.
+
+flow:
+  opening:
+    en: "Tell me about today's PBL session - the class, the project and how many students took part."
+    hi: "आज के PBL सत्र के बारे में बताइए - कक्षा, प्रोजेक्ट और कितने छात्रों ने भाग लिया।"
+    kn: "ಇಂದಿನ PBL ಅವಧಿಯ ಬಗ್ಗೆ ಹೇಳಿ - ತರಗತಿ, ಪ್ರಾಜೆಕ್ಟ್, ಮತ್ತು ಎಷ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು ಭಾಗವಹಿಸಿದರು."
+    te: "ఈ రోజు PBL సెషన్ గురించి చెప్పండి - తరగతి, ప్రాజెక్ట్, ఎంత మంది విద్యార్థులు పాల్గొన్నారు."
+  rules:
+    - left: students_present
+      op: "<="
+      right: students_enrolled
+      message:
+        en: "Students present cannot be more than students enrolled."
+        hi: "उपस्थित छात्र, नामांकित छात्रों से ज़्यादा नहीं हो सकते।"
+
+        kn: "ಭಾಗವಹಿಸಿದ ವಿದ್ಯಾರ್ಥಿಗಳು ದಾಖಲಾದ ವಿದ್ಯಾರ್ಥಿಗಳಿಗಿಂತ ಹೆಚ್ಚು ಇರಲು ಸಾಧ್ಯವಿಲ್ಲ."
+        te: "పాల్గొన్న విద్యార్థులు నమోదైన విద్యార్థుల కంటే ఎక్కువ ఉండకూడదు."
+fields:
+  - key: session_date
+    type: date
+    required: true
+    default: today
+    label: {en: Session date, hi: सत्र की तारीख, kn: "ಅವಧಿಯ ದಿನಾಂಕ", te: "సెషన్ తేదీ"}
+    ask: {en: "Which date was the session?", hi: "सत्र किस तारीख को हुआ?", kn: "ಅವಧಿ ಯಾವ ದಿನಾಂಕದಂದು ನಡೆಯಿತು?", te: "సెషన్ ఏ తేదీన జరిగింది?"}
+
+  - key: grade
+    type: choice
+    required: true
+    options: [6, 7, 8]
+    label: {en: Grade, hi: कक्षा, kn: "ತರಗತಿ", te: "తరగతి"}
+    ask: {en: "Which grade - 6, 7 or 8?", hi: "कौन सी कक्षा - 6, 7 या 8?", kn: "ಯಾವ ತರಗತಿ - 6, 7 ಅಥವಾ 8?", te: "ఏ తరగతి - 6, 7 లేదా 8?"}
+
+  - key: subject
+    type: choice
+    required: true
+    options: [science, maths]
+    option_labels:
+      science: {en: "Science", hi: "विज्ञान", kn: "ವಿಜ್ಞಾನ", te: "విజ్ఞాన శాస్త్రం"}
+      maths: {en: "Maths", hi: "गणित", kn: "ಗಣಿತ", te: "గణితం"}
+    label: {en: Subject, hi: विषय, kn: "ವಿಷಯ", te: "విషయం"}
+    ask: {en: "Science or maths?", hi: "विज्ञान या गणित?", kn: "ವಿಜ್ಞಾನವೇ ಅಥವಾ ಗಣಿತವೇ?", te: "విజ్ఞాన శాస్త్రమా, గణితమా?"}
+
+  - key: project_title
+    type: text
+    required: true
+    label: {en: Project, hi: प्रोजेक्ट, kn: "ಪ್ರಾಜೆಕ್ಟ್", te: "ప్రాజెక్ట్"}
+    ask: {en: "What was the project about?", hi: "प्रोजेक्ट किस बारे में था?", kn: "ಪ್ರಾಜೆಕ್ಟ್ ಯಾವುದರ ಬಗ್ಗೆ ಇತ್ತು?", te: "ప్రాజెక్ట్ దేని గురించి?"}
+
+  - key: stage
+    type: choice
+    required: true
+    options: [launch, investigation, presentation, reflection]
+    option_labels:
+      launch: {en: "Launch", hi: "शुरुआत", kn: "ಆರಂಭ", te: "ప్రారంభం"}
+      investigation: {en: "Investigation", hi: "खोजबीन", kn: "ತನಿಖೆ", te: "పరిశోధన"}
+      presentation: {en: "Presentation", hi: "प्रस्तुति", kn: "ಪ್ರಸ್ತುತಿ", te: "ప్రదర్శన"}
+      reflection: {en: "Reflection", hi: "चिंतन", kn: "ಚಿಂತನೆ", te: "ఆలోచన"}
+    label: {en: Project stage, hi: प्रोजेक्ट का चरण, kn: "ಪ್ರಾಜೆಕ್ಟ್ ಹಂತ", te: "ప్రాజెక్ట్ దశ"}
+    ask: {en: "Which stage was the project at - launch, investigation, presentation or reflection?", hi: "प्रोजेक्ट किस चरण में था - शुरुआत, खोज, प्रस्तुति या चिंतन?", kn: "ಪ್ರಾಜೆಕ್ಟ್ ಯಾವ ಹಂತದಲ್ಲಿತ್ತು - ಆರಂಭ, ಅನ್ವೇಷಣೆ, ಪ್ರಸ್ತುತಿ ಅಥವಾ ಚಿಂತನೆ?", te: "ప్రాజెక్ట్ ఏ దశలో ఉంది - ప్రారంభం, పరిశోధన, ప్రదర్శన లేదా ఆలోచన?"}
+
+  - key: students_enrolled
+    type: integer
+    required: true
+    min: 0
+    max: 200
+    label: {en: Students enrolled, hi: नामांकित छात्र, kn: "ದಾಖಲಾದ ವಿದ್ಯಾರ್ಥಿಗಳು", te: "నమోదైన విద్యార్థులు"}
+    ask: {en: "How many students are enrolled in the class?", hi: "कक्षा में कितने छात्र नामांकित हैं?", kn: "ತರಗತಿಯಲ್ಲಿ ಎಷ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು ದಾಖಲಾಗಿದ್ದಾರೆ?", te: "తరగతిలో ఎంత మంది విద్యార్థులు నమోదై ఉన్నారు?"}
+
+  - key: students_present
+    type: integer
+    required: true
+    min: 0
+    max: 200
+    label: {en: Students who took part, hi: भाग लेने वाले छात्र, kn: "ಭಾಗವಹಿಸಿದ ವಿದ್ಯಾರ್ಥಿಗಳು", te: "పాల్గొన్న విద్యార్థులు"}
+    ask: {en: "How many students took part?", hi: "कितने छात्रों ने भाग लिया?", kn: "ಎಷ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು ಭಾಗವಹಿಸಿದರು?", te: "ఎంత మంది విద్యార్థులు పాల్గొన్నారు?"}
+
+  - key: challenges
+    type: text
+    required: false
+    label: {en: Challenges, hi: चुनौतियाँ, kn: "ಸವಾಲುಗಳು", te: "సవాళ్లు"}
+    ask: {en: "Any challenges in this session?", hi: "इस सत्र में कोई चुनौती आई?", kn: "ಈ ಅವಧಿಯಲ್ಲಿ ಯಾವುದಾದರೂ ಸವಾಲು ಎದುರಾಯಿತೇ?", te: "ఈ సెషన్‌లో ఏమైనా సవాళ్లు ఎదురయ్యాయా?"}
