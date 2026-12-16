@@ -86,3 +86,23 @@ test('the signed-in app links back to the home page', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Report a school visit by speaking')
 })
+
+test('a programme with no reports yet says so, instead of showing zeros', async ({ page }) => {
+  await signInAs(page, 'Leadership')
+  // The e2e database has sample reports, so answer as a programme that has just been set up.
+  await page.route('**/api/v1/dashboard/step/cluster_visits**', async (route) => {
+    const d = await (await route.fetch()).json()
+    await route.fulfill({ json: { ...d, has_reports: false, latest: [], attention: null } })
+  })
+  await page.goto('/dashboard/step/cluster_visits')
+  await expect(page.getByText('No reports yet')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Waiting for the first report' })).toBeVisible()
+  await expect(page.getByText('CRP school visit', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Add a report' })).toHaveAttribute('href', '/report')
+  // no zeros, red "needs support" rows or filters for something that has not started
+  await expect(page.getByRole('group', { name: 'Filters' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'CRP visits by block' })).toHaveCount(0)
+  // the other tabs are still there to move between
+  await expect(page.getByRole('navigation', { name: /views/i }).getByRole('link', { name: 'STEM labs' })).toBeVisible()
+  await expectNoSeriousA11yIssues(page)
+})

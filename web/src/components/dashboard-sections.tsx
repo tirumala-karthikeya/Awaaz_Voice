@@ -6,7 +6,9 @@ import { CHANNEL_LABEL, reportByline, shortDate } from '@/lib/format'
 import type { Card, Dashboard, FollowUp, LatestRow, Status, Table } from '@/lib/types'
 import { cn } from '@/shared/ui/cn'
 import { StatusText, Tag, type Tone } from '@/shared/ui/feedback'
+import { ButtonLink } from '@/shared/ui/button'
 import { CHANNEL_ICON } from '@/shared/ui/icons'
+import { VoiceMark } from '@/shared/ui/voice-loader'
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -229,6 +231,46 @@ export function FieldReports({ rows, limit }: { rows: LatestRow[], limit?: numbe
       {shown.length
         ? <div className="mt-3 grid gap-3 md:grid-cols-2">{shown.map(r => <FieldReport key={r.id} r={r} />)}</div>
         : <p className="mt-2 text-sm text-muted">No reports in this period yet.</p>}
+    </section>
+  )
+}
+
+/** The board's line for a programme or tab that has never had a report. */
+export function NotStartedHeadline({ d }: { d: Dashboard }) {
+  const schools = `${d.school_count.toLocaleString('en-IN')} ${d.school_count === 1 ? 'school is' : 'schools are'}`
+  const where = d.programme.code === 'all' ? 'across your programmes' : `in ${d.programme.name}`
+  return (
+    <div className="max-w-prose">
+      <p className="stretch-semi text-2xl font-semibold text-board-ink">No reports yet</p>
+      <p className="mt-1 text-sm text-board-muted">{`${schools} set up ${where}. Their figures will show here once field staff send reports.`}</p>
+    </div>
+  )
+}
+
+/** In place of empty charts and zeros: what will fill this dashboard, and how to send the first report. */
+export function NotStarted({ d }: { d: Dashboard }) {
+  const tab = d.view.kind !== 'overview'
+  return (
+    <section aria-labelledby="not-started-title" className="rounded-lg border border-line bg-surface px-5 py-8 sm:px-8">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+        <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-board-deep">
+          <VoiceMark size="md" speaking={false} />
+        </span>
+        <div className="max-w-prose">
+          <h2 id="not-started-title" className="stretch-semi text-xl font-semibold text-ink">Waiting for the first report</h2>
+          <p className="mt-2 text-muted">
+            {`When someone sends a report, by voice note, AI call or form, it lands here and ${tab ? 'the figures for this tab fill in' : 'the dashboard fills in'}.`}
+          </p>
+          <h3 className="mt-6 text-sm font-semibold text-ink">{tab ? 'Reports that feed this tab' : 'Reports that feed this dashboard'}</h3>
+          <ul className="mt-2 grid gap-x-8 gap-y-1.5 text-sm text-ink sm:grid-cols-2">
+            {d.report_types.map(t => <li key={t} className="flex gap-2"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-chalk" />{t}</li>)}
+          </ul>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <ButtonLink href="/report">Add a report</ButtonLink>
+            <Link href="/#how" className="text-sm font-semibold text-action underline underline-offset-4">See how a report moves</Link>
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

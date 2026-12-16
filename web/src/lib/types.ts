@@ -62,6 +62,10 @@ export type Dashboard = {
   templates: { code: string, name: string, roles: string[] }[]
   message: string
   headline: { card_key: string, figure: string, text: string, note: string } | null
+  /** False when nothing has ever been reported here (in any period): a programme that is just set up. */
+  has_reports: boolean
+  report_types: string[]
+  school_count: number
 }
 
 export type GeoOption = { code: string, name: string }

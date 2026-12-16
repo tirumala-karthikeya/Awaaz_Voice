@@ -5,7 +5,7 @@ import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigat
 import { useState } from 'react'
 import { AppShell } from '@/components/app-shell'
 import { ChartPanel } from '@/components/charts'
-import { AlertsList, AreaTable, FieldReports, FollowUpList, Headline, StatStrip } from '@/components/dashboard-sections'
+import { AlertsList, AreaTable, FieldReports, FollowUpList, Headline, NotStarted, NotStartedHeadline, StatStrip } from '@/components/dashboard-sections'
 import { shortDate } from '@/lib/format'
 import { PERIODS, type PeriodKey, periodRange } from '@/lib/period'
 import { useDashboard, useGeography, useNav } from '@/lib/queries'
@@ -40,6 +40,8 @@ export default function DashboardPage() {
   const current = nav.data?.programmes.find(p => p.code === programme)
   const d = dash.data
   const stale = dash.isFetching && !!d
+  // Nothing reported here ever (not just this period): show what will fill it, not a wall of zeros.
+  const notStarted = !!d && !d.has_reports && d.report_types.length > 0
   const blocks = geo.data?.blocks ?? []
   const blockName = blocks.find(b => b.code === block)?.name
   const clusters = (geo.data?.clusters ?? []).filter(c => !block || c.block === block)
@@ -85,21 +87,23 @@ export default function DashboardPage() {
         {current?.name ?? 'Dashboard'}
         {d ? `: ${d.view.name}` : ''}
       </h1>
-      {d?.headline
-        ? <Headline headline={d.headline} />
-        : dash.isLoading
-          ? (
-              // Same shape as the headline (figure, sentence, note), so nothing moves when it arrives.
-              <div className="flex flex-col gap-x-6 gap-y-2 md:flex-row md:items-end" aria-hidden>
-                <Skeleton className="h-16 w-44 bg-board-line" />
-                <div className="space-y-2 pb-1">
-                  <Skeleton className="h-7 w-full max-w-md bg-board-line md:w-[28rem]" />
-                  <Skeleton className="h-7 w-2/3 bg-board-line md:hidden" />
-                  <Skeleton className="h-4 w-56 bg-board-line" />
+      {notStarted
+        ? <NotStartedHeadline d={d} />
+        : d?.headline
+          ? <Headline headline={d.headline} />
+          : dash.isLoading
+            ? (
+                // Same shape as the headline (figure, sentence, note), so nothing moves when it arrives.
+                <div className="flex flex-col gap-x-6 gap-y-2 md:flex-row md:items-end" aria-hidden>
+                  <Skeleton className="h-16 w-44 bg-board-line" />
+                  <div className="space-y-2 pb-1">
+                    <Skeleton className="h-7 w-full max-w-md bg-board-line md:w-[28rem]" />
+                    <Skeleton className="h-7 w-2/3 bg-board-line md:hidden" />
+                    <Skeleton className="h-4 w-56 bg-board-line" />
+                  </div>
                 </div>
-              </div>
-            )
-          : d && <p className="stretch-semi text-xl font-semibold text-board-ink">{d.view.name}</p>}
+              )
+            : d && <p className="stretch-semi text-xl font-semibold text-board-ink">{d.view.name}</p>}
     </div>
   )
 
@@ -127,6 +131,7 @@ export default function DashboardPage() {
           </nav>
         )}
 
+        {!notStarted && (
         <div className="flex flex-wrap items-end gap-3" role="group" aria-label="Filters">
           <SelectField label="Period" value={period} onChange={e => setPeriod(e.target.value as PeriodKey)} className="w-44">
             {PERIODS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
@@ -149,6 +154,7 @@ export default function DashboardPage() {
             <span aria-live="polite" className="text-xs text-muted">{stale ? 'Updating…' : ''}</span>
           </div>
         </div>
+        )}
 
         {dash.error && (
           <Notice tone="bad" title="This dashboard could not load" action={<Button variant="secondary" size="sm" onClick={() => dash.refetch()}>Try again</Button>}>
@@ -164,7 +170,9 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {d && (
+        {notStarted && <NotStarted d={d} />}
+
+        {d && !notStarted && (
           <>
             <StatStrip cards={d.cards.filter(c => c.key !== d.headline?.card_key)} stale={stale} />
 
