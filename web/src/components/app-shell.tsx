@@ -35,6 +35,8 @@ export function AppShell({ board, children }: { board?: React.ReactNode, childre
     { href: '/ask', label: 'Ask' },
     // Summaries are for the people who look after an area (the same roles that review).
     ...(reviewer ? [{ href: '/summaries', label: 'Summaries' }] : []),
+    // Admins and programme leads invite and look after their teams.
+    ...(me?.can_manage_team ? [{ href: '/team', label: 'Team' }] : []),
   ]
 
   return (

@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { SESSION_COOKIE } from '@/config/session'
 
-const PRIVATE = ['/dashboard', '/report', '/review', '/reports', '/ask', '/summaries']
+const PRIVATE = ['/dashboard', '/report', '/review', '/reports', '/ask', '/summaries', '/team']
 const isDev = process.env.NODE_ENV !== 'production'
 
 /**

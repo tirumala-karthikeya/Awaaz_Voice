@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api, qs } from './api'
-import type { Dashboard, Features, Geography, Lang, Me, Nav, ReportDetail, ReportRow, School, Senders, Suggestion, Summary, SummaryItem, Template } from './types'
+import type { AreaOption, Dashboard, Features, Geography, InviteInfo, Lang, Me, Nav, ReportDetail, ReportRow, School, Senders, Suggestion, Summary, SummaryItem, TeamMember, TeamOptions, Template } from './types'
 
 /** All server reads in one place, so pages only deal with UI. */
 
@@ -71,3 +71,27 @@ export const useSuggestions = (programme: string) => useQuery({
 export const useSummaries = () => useQuery({ queryKey: ['summaries'], queryFn: () => api<SummaryItem[]>('/summaries') })
 
 export const useSummary = (id: number) => useQuery({ queryKey: ['summary', id], queryFn: () => api<Summary>(`/summaries/${id}`) })
+
+// ---- team (admins and programme leads)
+export const useTeamOptions = (enabled: boolean) => useQuery({
+  queryKey: ['team', 'options'],
+  queryFn: () => api<TeamOptions>('/team/options'),
+  enabled,
+})
+export const useTeamMembers = (programme: string, q: string, limit: number) => useQuery({
+  queryKey: ['team', 'members', programme, q, limit],
+  queryFn: () => api<{ total: number, members: TeamMember[] }>(`/team/members${qs({ programme, q, limit: String(limit) })}`),
+  enabled: !!programme,
+  placeholderData: keepPreviousData,
+})
+export const useTeamInvites = (programme: string) => useQuery({
+  queryKey: ['team', 'invites', programme],
+  queryFn: () => api<InviteInfo[]>(`/team/invites${qs({ programme })}`),
+  enabled: !!programme,
+})
+export const useAreas = (level: string, programme: string, q: string) => useQuery({
+  queryKey: ['team', 'areas', level, programme, q],
+  queryFn: () => api<AreaOption[]>(`/team/areas${qs({ level, programme, q })}`),
+  enabled: !!programme && !!level && level !== 'all',
+  placeholderData: keepPreviousData,
+})
