@@ -13,7 +13,9 @@ class Settings(BaseSettings):
     # --- core ---
     database_url: str = "sqlite:///./awaaz-dev.db"
     auth_secret: str = "dev-only-change-me"
-    auth_token_hours: int = 12
+    auth_token_hours: int = 12  # demo sessions
+    session_days: int = 30      # phone + PIN sessions: long, for people who work offline for days
+    invite_days: int = 7        # how long an invite or PIN-reset link works
     demo_login: bool = True  # show the "pick a demo user" login screen
     # Load made-up reports so the dashboards have something to show (a demo copy only). Off: the
     # dashboards show real reports alone, and startup removes any sample reports already loaded.

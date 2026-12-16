@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from app.business_logic import flow_engine
 from app.core.config import get_settings
 from app.core.db import Base, SessionLocal, engine
+from app.core.migrate import add_missing_columns
 from app.models import (
     Recording,
     School,
@@ -82,6 +83,8 @@ def run(reset: bool = False, end: date | None = None, sample: bool | None = None
         Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     out: dict = {}
+    if added := add_missing_columns(engine):
+        out["columns_added"] = added
     with SessionLocal() as db:
         out["config"] = load_config.load(db)
         if not (DATA / "imis_mock" / "schools.csv").exists() or reset:
