@@ -6,7 +6,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import get_settings
-from app.routes import ask, auth, calls, capture, programmes, reports, summaries, system
+from app.routes import ask, auth, calls, capture, programmes, reports, summaries, system, team
 
 settings = get_settings()
 if settings.auth_secret == "dev-only-change-me":
@@ -22,7 +22,8 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allo
                    allow_methods=["*"], allow_headers=["*"])
 
 v1 = APIRouter(prefix="/api/v1")
-for r in (auth.router, programmes.router, reports.router, capture.router, calls.router, ask.router, summaries.router, system.router):
+for r in (auth.router, team.router, programmes.router, reports.router, capture.router, calls.router, ask.router,
+          summaries.router, system.router):
     v1.include_router(r)
 app.include_router(v1)
 

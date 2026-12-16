@@ -45,5 +45,9 @@ summary_drafts = SlidingWindow(limit=6, seconds=60)
 # Reading questions aloud during a call: a few per turn at most.
 tts_calls = SlidingWindow(limit=40, seconds=60)
 
+# Phone + PIN sign-in, per phone number, on top of the account lock after 5 wrong PINs:
+# slows anyone trying many numbers from one place (the BFF also limits per IP).
+pin_logins = SlidingWindow(limit=10, seconds=15 * 60)
+
 # Starting a live call: each one holds a seat on the LiveKit server and an agent worker.
 call_starts = SlidingWindow(limit=6, seconds=60)
