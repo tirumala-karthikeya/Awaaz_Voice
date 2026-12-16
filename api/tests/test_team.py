@@ -167,3 +167,19 @@ def test_a_lead_sees_only_their_own_team(client):
                        headers=login(client, "DEMO-PL-KA")).json()
     assert areas and all(a["code"].startswith("KA-") for a in areas) and areas[0]["within"].startswith("Block")
 
+
+def test_the_first_admin_comes_from_the_command_line(client):
+    from app.scripts.invite_admin import invite_admin
+
+    path = invite_admin("Asha Rao", "98450 99999")
+    admin = bearer(client.post(f"{API}{path.replace('/join/', '/auth/invite/')}/accept", json={"pin": PIN}))
+    me = client.get(f"{API}/auth/me", headers=admin).json()
+    assert me["role"] == "admin" and me["can_manage_team"] is True and set(me["programmes"]) == {"step", "pbl", "shikshagraha"}
+    opts = client.get(f"{API}/team/options", headers=admin).json()
+    assert "programme_lead" in [r["role"] for r in opts["roles"]]
+    lead = client.post(f"{API}/team/invites", headers=admin, json={
+        "name": "New Lead", "phone": "9845010101", "role": "programme_lead", "scope_level": "state", "scope_code": "BR",
+        "programmes": ["pbl"], "language": "hi"})
+    assert lead.status_code == 201 and lead.json()["invite"]["area"] == "Bihar (demo)"
+    with SessionLocal() as db:
+        assert db.scalars(select(User).where(User.phone == "+919845099999")).one().pin_hash.startswith("scrypt$")
