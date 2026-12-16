@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { Providers } from '@/lib/providers'
 
 export const metadata: Metadata = {
-  title: 'Sign in to the demo',
-  description: 'Choose a demo user to see Awaaz the way a teacher, CRP, BRP or programme lead would.',
+  title: 'Sign in',
+  description: 'Sign in to Awaaz with your phone number and PIN.',
   robots: { index: false, follow: true },
 }
 

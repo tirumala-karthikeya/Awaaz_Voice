@@ -10,6 +10,8 @@ export type Me = {
   scope_label: string
   demo_label: string
   programmes: string[]
+  /** Admins and programme leads: they see the Team page. */
+  can_manage_team: boolean
 }
 
 export type ViewRef = { code: string, name: string, kind: 'overview' | 'templates' | 'module' }
@@ -221,3 +223,39 @@ export type SummaryItem = {
   created_at: string | null
 }
 export type Summary = SummaryItem & { sections: SummarySection[], model: string }
+
+/** An invite or PIN-reset link, as the person opening it (or the lead) sees it. */
+export type InviteInfo = {
+  id?: number
+  kind: 'join' | 'reset'
+  name: string
+  phone: string
+  role: string
+  scope_level: string
+  area: string
+  programmes: { code: string, name: string }[]
+  invited_by: string
+  created_at: string | null
+  expires_at: string
+  status: 'pending' | 'expired' | 'used' | 'revoked'
+  has_pin?: boolean
+}
+export type TeamMember = {
+  id: number
+  name: string
+  role: string
+  language: Lang
+  scope_level: string
+  area: string
+  phone: string
+  status: 'active' | 'invited' | 'not_signed_up' | 'inactive'
+}
+export type TeamOptions = {
+  programmes: { code: string, name: string }[]
+  roles: { role: string, levels: string[] }[]
+  languages: Lang[]
+  invite_days: number
+}
+export type AreaOption = { code: string, name: string, within: string }
+/** A new or renewed link: `token` goes into /join/<token>. `added` instead when the person already signs in. */
+export type InviteResult = { invite?: InviteInfo, token?: string, added?: TeamMember }

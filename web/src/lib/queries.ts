@@ -40,7 +40,8 @@ export const useSchools = (programme: string) => useQuery({
   enabled: !!programme,
 })
 
-export const useDemoUsers = () => useQuery({ queryKey: ['demo-users'], queryFn: () => api<Me[]>('/auth/demo-users') })
+// 404 when the API has demo sign-in off: no retry, the login page just leaves the list out.
+export const useDemoUsers = () => useQuery({ queryKey: ['demo-users'], queryFn: () => api<Me[]>('/auth/demo-users'), retry: false })
 
 export const useFeatures = () => useQuery({
   queryKey: ['features'],

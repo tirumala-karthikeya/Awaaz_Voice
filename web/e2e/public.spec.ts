@@ -8,7 +8,7 @@ test('landing page explains the product and opens the demo', async ({ page }) =>
   await expect(page.getByText('Works in the demo')).toHaveCount(1)
   await page.getByRole('banner').getByRole('link', { name: 'Open the demo' }).click()
   await expect(page).toHaveURL(/\/login$/)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to the demo')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to Awaaz')
 })
 
 test('security headers and a script nonce are sent', async ({ page }) => {
