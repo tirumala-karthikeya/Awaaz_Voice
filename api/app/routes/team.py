@@ -39,8 +39,8 @@ def areas(level: str, programme: str, q: str = "", user: User = Depends(current_
 
 
 @router.get("/members")
-def members(programme: str, q: str = "", user: User = Depends(current_user), db: Session = Depends(get_db)):
-    return _run(team.members, db, user, programme, q[:60])
+def members(programme: str, q: str = "", limit: int = 25, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return _run(team.members, db, user, programme, q[:60], max(1, min(limit, 500)))
 
 
 @router.get("/invites")

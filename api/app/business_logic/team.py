@@ -221,7 +221,8 @@ def invite_out(db: Session, inv: Invite, names: dict[int, str] | None = None) ->
             "expires_at": _aware(inv.expires_at).isoformat(), "status": _invite_status(inv)}
 
 
-def members(db: Session, manager: User, programme: str, q: str = "", limit: int = 200) -> dict:
+def members(db: Session, manager: User, programme: str, q: str = "", limit: int = 25) -> dict:
+    """People in the programme the manager looks after: those who sign in first, then invited, then the rest."""
     _require_manager(manager)
     if programme not in _manager_programmes(db, manager):
         raise TeamError("You do not manage that programme", 403)
@@ -233,6 +234,13 @@ def members(db: Session, manager: User, programme: str, q: str = "", limit: int 
         people = [u for u in people if ql in u.name.lower() or (u.phone and q.replace(" ", "") in u.phone)]
     pending = {i.user_id: i for i in db.scalars(select(Invite).where(
         Invite.user_id.is_not(None), Invite.used_at.is_(None), Invite.revoked_at.is_(None))) if _invite_status(i) == "pending"}
+    rank = {"active": 0, "invited": 1, "not_signed_up": 2, "inactive": 3}
+
+    def order(u: User) -> tuple[int, str]:
+        status = "inactive" if not u.active else "active" if u.pin_hash else "invited" if u.id in pending else "not_signed_up"
+        return rank[status], u.name.lower()
+
+    people.sort(key=order)
     return {"total": len(people), "members": [member_out(db, u, pending.get(u.id)) for u in people[:limit]]}
 
 
