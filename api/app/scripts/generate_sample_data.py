@@ -11,8 +11,8 @@ All names are made up. Same --seed gives the same data every time.
 Shape of the demo world
   Bihar (demo):     1 district, 6 blocks (A-F), 520 schools - PBL (+ Shikshagraha in ~40%),
                     with end-of-project assessments in most schools running PBL
-  Karnataka (demo): 1 district, 4 blocks (G-J), 320 schools - STEP (+ Shikshagraha ~45%,
-                    Missing Millions ~25%), 40 schools with STEM labs
+  Karnataka (demo): 1 district, 4 blocks (G-J), 320 schools - STEP (+ Shikshagraha ~45%),
+                    40 schools with STEM labs
 Blocks are deliberately uneven (A/G strong ... F/J weak) so dashboards have a story.
 """
 from __future__ import annotations
@@ -113,8 +113,6 @@ class World:
                         progs = ["pbl"] if st["code"] == "BR" else ["step"]
                         if rng.random() < (0.40 if st["code"] == "BR" else 0.45):
                             progs.append("shikshagraha")
-                        if st["code"] == "KA" and b_letter in ("I", "J") and rng.random() < 0.55:
-                            progs.append("missing_millions")
                         self.schools.append({
                             "school_code": f"{st['code']}-{b_letter}{c}-{n:03d}",
                             "school_name": f"{st['school']} {b_letter}{c}-{n:02d}",
@@ -137,8 +135,8 @@ class World:
         return next(s for s in self.schools if s["school_code"] == code)
 
     def build_people(self):
-        self.add_user("DEMO-LEAD", "Leadership (demo)", "Leadership", "English", "all", "", ["step", "pbl", "shikshagraha", "missing_millions"])
-        self.add_user("DEMO-PL-KA", "Karnataka programme lead (demo)", "Programme Lead", "English", "state", "KA", ["step", "shikshagraha", "missing_millions"])
+        self.add_user("DEMO-LEAD", "Leadership (demo)", "Leadership", "English", "all", "", ["step", "pbl", "shikshagraha"])
+        self.add_user("DEMO-PL-KA", "Karnataka programme lead (demo)", "Programme Lead", "English", "state", "KA", ["step", "shikshagraha"])
         self.add_user("DEMO-PL-BR", "Bihar programme lead (demo)", "Programme Lead", "English", "state", "BR", ["pbl", "shikshagraha"])
         for s in self.schools:
             code, lang = s["school_code"], s["_lang"]

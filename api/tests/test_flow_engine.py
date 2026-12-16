@@ -72,4 +72,4 @@ def test_all_seed_templates_are_valid():
     from app.scripts.load_config import check_template
 
     for path in SEED.glob("*.yaml"):
-        check_template(yaml.safe_load(path.read_text(encoding="utf-8")), {"step", "pbl", "shikshagraha", "missing_millions"})
+        check_template(yaml.safe_load(path.read_text(encoding="utf-8")), {"step", "pbl", "shikshagraha"})

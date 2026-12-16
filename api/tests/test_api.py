@@ -9,7 +9,7 @@ PERIOD = {"from": "2026-09-10", "to": "2026-12-08"}
 
 
 def test_bootstrap_loaded_everything(seeded):
-    assert seeded["config"] == {"programmes": 4, "templates": 7}
+    assert seeded["config"] == {"programmes": 3, "templates": 7}
     assert seeded["imis"]["schools"] == 840
     assert seeded["demo_logins"] == 9
     assert seeded["sample"]["rejected"] == 0 and seeded["sample"]["loaded"] > 5000
@@ -23,7 +23,7 @@ def test_requires_login(client):
 def test_two_level_navigation(client):
     lead = client.get(f"{API}/programmes", headers=login(client, "DEMO-PL-KA")).json()
     assert lead["show_programme_tabs"] is True
-    assert [p["code"] for p in lead["programmes"]] == ["all", "step", "shikshagraha", "missing_millions"]
+    assert [p["code"] for p in lead["programmes"]] == ["all", "step", "shikshagraha"]
     step = lead["programmes"][1]
     assert [v["name"] for v in step["views"]] == ["Overview", "Indicators", "Improvement projects (MIP)",
                                                   "Cluster & CRP visits", "STEM labs"]
@@ -59,10 +59,7 @@ def test_programme_dashboards_have_their_own_content(client):
     assert step["cards"][0]["label"] == "STEP schools"
     assert {c["type"] for c in pbl["charts"]} == {"bar", "line"}
     assert pbl["headline"]["card_key"] == "pbl.schools_running" and " of 520" in pbl["headline"]["figure"]
-    mm = client.get(f"{API}/dashboard/missing_millions/overview", params=PERIOD, headers=h).json()
-    assert "still being designed" in mm["headline"]["note"]
-    empty = client.get(f"{API}/dashboard/missing_millions/overview", params=PERIOD, headers=h).json()
-    assert empty["attention"] is None and empty["message"] == ""
+    assert client.get(f"{API}/dashboard/missing_millions/overview", params=PERIOD, headers=h).status_code == 403
     assert client.get(f"{API}/dashboard/pbl/nope", headers=h).status_code == 404
 
 

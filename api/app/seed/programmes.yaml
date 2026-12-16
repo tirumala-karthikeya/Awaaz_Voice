@@ -111,16 +111,3 @@ programmes:
         name: Districts
         kind: templates
         builder: mip.districts
-
-  - code: missing_millions
-    name: Missing Millions
-    description: Overview only in the demo. Templates to be designed with the programme team.
-    sort_order: 4
-    status: overview_only
-    indicators: []
-    views:
-      - code: overview
-        name: Overview
-        kind: overview
-        cards: [common.schools, common.reports, common.reporters]
-        table: common.blocks

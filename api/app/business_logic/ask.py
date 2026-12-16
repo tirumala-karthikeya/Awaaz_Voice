@@ -184,9 +184,6 @@ SUGGESTIONS: dict[str, list[tuple[str, dict]]] = {
         ("Which blocks have the most schools with a project?", {"measure": "column:mip:with_project", "order": "highest"}),
         ("How is average project progress changing?", {"measure": "chart:mip:mip.progress_by_month"}),
     ],
-    "missing_millions": [
-        ("How many schools are in Missing Millions?", {"measure": "card:overview:common.schools"}),
-    ],
 }
 
 

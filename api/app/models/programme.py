@@ -20,7 +20,7 @@ class Programme(Base):
     name: Mapped[str] = mapped_column(String(120))
     description: Mapped[str] = mapped_column(Text, default="")
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
-    status: Mapped[str] = mapped_column(String(20), default="active")  # active | overview_only
+    status: Mapped[str] = mapped_column(String(20), default="active")  # active | overview_only | archived (out of the setup)
     # [{code, name, kind: overview|module|templates, module?: "mip", layout?: {...}}]
     views: Mapped[list] = mapped_column(JsonType, default=list)
     # [{code, name, definition}]

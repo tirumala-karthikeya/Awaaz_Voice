@@ -45,7 +45,7 @@ def user_programmes(db: Session, user: User) -> list[Programme]:
         stmt = select(Programme).join(UserProgramme, UserProgramme.programme_code == Programme.code).where(
             UserProgramme.user_id == user.id
         )
-    return list(db.scalars(stmt.order_by(Programme.sort_order)))
+    return list(db.scalars(stmt.where(Programme.status != "archived").order_by(Programme.sort_order)))
 
 
 def scoped_schools_stmt(user: User, programme_codes: list[str] | None = None, geo: GeoFilter | None = None):

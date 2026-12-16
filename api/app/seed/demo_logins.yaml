@@ -4,7 +4,7 @@ demo_logins:
   - imis_user_id: DEMO-LEAD
     label: Leadership - all programmes, all states
   - imis_user_id: DEMO-PL-KA
-    label: Programme lead - Karnataka (STEP, Shikshagraha, Missing Millions)
+    label: Programme lead - Karnataka (STEP, Shikshagraha)
   - imis_user_id: DEMO-PL-BR
     label: Programme lead - Bihar (PBL, Shikshagraha)
   - imis_user_id: DEMO-BRP-A

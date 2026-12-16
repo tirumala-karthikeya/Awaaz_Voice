@@ -46,7 +46,6 @@ const PROGRAMMES = [
   { name: 'STEP', views: 'Overview, indicators, school improvement plans, cluster and CRP visits, STEM labs' },
   { name: 'PBL', views: 'Overview, sessions, BRP visits and observations, assessments' },
   { name: 'Shikshagraha', views: 'Overview, school improvement plans, districts' },
-  { name: 'Missing Millions', views: 'Overview; report types are being designed with the programme team' },
 ]
 
 const FIELD = [

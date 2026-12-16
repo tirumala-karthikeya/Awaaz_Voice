@@ -57,7 +57,7 @@ cd web && pnpm build && pnpm e2e                # Playwright + axe: journeys, ac
 | Login | Sees |
 |---|---|
 | Leadership | All programmes, both states. The "All programmes" view counts each school once |
-| Programme lead, Karnataka | STEP, Shikshagraha and Missing Millions in Karnataka |
+| Programme lead, Karnataka | STEP and Shikshagraha in Karnataka |
 | Programme lead, Bihar | PBL and Shikshagraha in Bihar |
 | BRP, Block A (Hindi) | PBL and Shikshagraha, Block A only |
 | CRP, Cluster G1 (Kannada) | STEP and Shikshagraha, Cluster G1 only |

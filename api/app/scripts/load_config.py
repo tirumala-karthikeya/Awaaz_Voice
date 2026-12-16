@@ -8,10 +8,18 @@ from __future__ import annotations
 from pathlib import Path
 
 import yaml
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.business_logic.flow_engine import FIELD_TYPES
-from app.models import Programme, Template
+from app.models import (
+    Programme,
+    ProgrammeSchool,
+    Submission,
+    Summary,
+    Template,
+    UserProgramme,
+)
 
 SEED_DIR = Path(__file__).resolve().parents[1] / "seed"
 
@@ -33,6 +41,24 @@ def check_template(t: dict, programme_codes: set[str]) -> None:
         assert r["left"] in keys and r["right"] in keys, f"{t['code']}: rule refers to unknown field"
 
 
+def remove_unlisted(db: Session, keep: set[str]) -> list[str]:
+    """A programme taken out of the setup loses its schools and members. If reports or summaries
+    point at it, it stays as an archived row (hidden everywhere) so they are kept; otherwise it goes."""
+    gone = []
+    for row in db.scalars(select(Programme).where(Programme.code.not_in(keep), Programme.status != "archived")):
+        db.execute(delete(ProgrammeSchool).where(ProgrammeSchool.programme_code == row.code))
+        db.execute(delete(UserProgramme).where(UserProgramme.programme_code == row.code))
+        used = db.scalar(select(Submission.id).where(Submission.programme_code == row.code).limit(1)) or \
+            db.scalar(select(Summary.id).where(Summary.programme_code == row.code).limit(1))
+        if used:
+            row.status = "archived"
+        else:
+            db.delete(row)
+        gone.append(row.code)
+    db.flush()
+    return gone
+
+
 def load(db: Session, seed_dir: Path = SEED_DIR) -> dict:
     cfg = yaml.safe_load((seed_dir / "programmes.yaml").read_text(encoding="utf-8"))
     codes = set()
@@ -44,6 +70,7 @@ def load(db: Session, seed_dir: Path = SEED_DIR) -> dict:
         row.views, row.indicators = p.get("views", []), p.get("indicators", [])
         db.add(row)
     db.flush()
+    removed = remove_unlisted(db, codes)
 
     n_templates = 0
     for path in sorted((seed_dir / "templates").glob("*.yaml")):
@@ -62,7 +89,7 @@ def load(db: Session, seed_dir: Path = SEED_DIR) -> dict:
         db.add(row)
         n_templates += 1
     db.commit()
-    return {"programmes": len(codes), "templates": n_templates}
+    return {"programmes": len(codes), "templates": n_templates, **({"removed": removed} if removed else {})}
 
 
 if __name__ == "__main__":

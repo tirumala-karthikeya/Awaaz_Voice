@@ -58,7 +58,7 @@ def test_features_say_both_need_the_ai():
 
 def test_suggested_questions_work_without_ai(client):
     h = login(client, "DEMO-LEAD")
-    for programme in ("all", "step", "pbl", "shikshagraha", "missing_millions"):
+    for programme in ("all", "step", "pbl", "shikshagraha"):
         s = client.get(f"{API}/ask/suggestions", params={"programme": programme}, headers=h).json()
         assert s["ai"] is False and s["suggestions"], programme
         for item in s["suggestions"]:
